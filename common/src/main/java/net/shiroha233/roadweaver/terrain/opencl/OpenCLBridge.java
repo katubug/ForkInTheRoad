@@ -5,12 +5,15 @@ import org.lwjgl.opencl.CL;
 import org.lwjgl.opencl.CL10;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.ByteBuffer;
 import java.nio.DoubleBuffer;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -24,9 +27,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * OpenCL native bridge。桥外代码不得持有或操作原生 handle。
  */
 public final class OpenCLBridge {
+    private static final Logger LOGGER = LoggerFactory.getLogger("roadweaver");
     private static final int CL_DEVICE_DOUBLE_FP_CONFIG = 0x1032;
     private static final Object INIT_LOCK = new Object();
-    private static boolean initialized;
+    private static volatile boolean initialized;
 
     private OpenCLBridge() {}
 
@@ -75,15 +79,7 @@ public final class OpenCLBridge {
             check(error.get(0), "clCreateContext");
             queue = CL10.clCreateCommandQueue(context, selection.device(), CL10.CL_QUEUE_PROFILING_ENABLE, error);
             check(error.get(0), "clCreateCommandQueue");
-            program = CL10.clCreateProgramWithSource(context, request.source(), error);
-            check(error.get(0), "clCreateProgramWithSource");
-
-            PointerBuffer buildDevices = stack.mallocPointer(1);
-            buildDevices.put(selection.device()).flip();
-            int buildResult = CL10.clBuildProgram(program, buildDevices, "", null, 0L);
-            if (buildResult != CL10.CL_SUCCESS) {
-                throw new IllegalStateException("clBuildProgram failed: " + buildResult + buildLog(program, selection.device()));
-            }
+            program = createProgram(context, selection.device(), request);
             for (String kernelName : request.kernelNames()) {
                 long kernel = CL10.clCreateKernel(program, kernelName, error);
                 check(error.get(0), "clCreateKernel(" + kernelName + ")");
@@ -98,6 +94,111 @@ public final class OpenCLBridge {
             release(queue, CL10::clReleaseCommandQueue);
             release(context, CL10::clReleaseContext);
             throw failure;
+        }
+    }
+
+    // try the on-disk binary first, the kernel is big and drivers take a while to build it
+    private static long createProgram(long context, long device, OpenRequest request) {
+        long started = System.nanoTime();
+        Path cachePath = null;
+        if (request.source().length() > 1024) {
+            try {
+                cachePath = OpenCLProgramBinaryCache.pathFor(request.source(), deviceFingerprint(device));
+                byte[] binary = OpenCLProgramBinaryCache.read(cachePath);
+                if (binary != null) {
+                    long cached = loadBinary(context, device, binary);
+                    if (cached != 0L) {
+                        LOGGER.info("OpenCL 程序二进制缓存命中 kernels={} loadMs={}",
+                                request.kernelNames().size(), (System.nanoTime() - started) / 1_000_000);
+                        return cached;
+                    }
+                    LOGGER.info("OpenCL 程序二进制缓存被驱动拒绝，重新编译");
+                }
+            } catch (RuntimeException failure) {
+                LOGGER.debug("OpenCL 程序二进制缓存不可用: {}", failure.getMessage());
+                cachePath = null;
+            }
+        }
+        long program = 0L;
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer error = stack.mallocInt(1);
+            program = CL10.clCreateProgramWithSource(context, request.source(), error);
+            check(error.get(0), "clCreateProgramWithSource");
+            PointerBuffer devices = stack.pointers(device);
+            int result = CL10.clBuildProgram(program, devices, "", null, 0L);
+            if (result != CL10.CL_SUCCESS) {
+                throw new IllegalStateException("clBuildProgram failed: " + result + buildLog(program, device));
+            }
+            if (cachePath != null) {
+                storeBinary(program, cachePath);
+                LOGGER.info("OpenCL 程序源码编译完成 kernels={} buildMs={}",
+                        request.kernelNames().size(), (System.nanoTime() - started) / 1_000_000);
+            }
+            return program;
+        } catch (Throwable failure) {
+            release(program, CL10::clReleaseProgram);
+            throw failure;
+        }
+    }
+
+    // driver version is in here so a driver update invalidates old binaries
+    private static String deviceFingerprint(long device) {
+        StringBuilder fingerprint = new StringBuilder(System.getProperty("os.arch", ""));
+        for (int parameter : new int[]{
+                CL10.CL_DEVICE_VENDOR, CL10.CL_DEVICE_NAME, CL10.CL_DRIVER_VERSION, CL10.CL_DEVICE_VERSION}) {
+            fingerprint.append('\0')
+                    .append(infoString((size, value) -> CL10.clGetDeviceInfo(device, parameter, value, size)));
+        }
+        return fingerprint.toString();
+    }
+
+    private static long loadBinary(long context, long device, byte[] binary) {
+        long program = 0L;
+        ByteBuffer bytes = MemoryUtil.memAlloc(binary.length);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            bytes.put(binary).flip();
+            IntBuffer status = stack.mallocInt(1);
+            IntBuffer error = stack.mallocInt(1);
+            PointerBuffer devices = stack.pointers(device);
+            program = CL10.clCreateProgramWithBinary(context, devices, bytes, status, error);
+            if (error.get(0) != CL10.CL_SUCCESS
+                    || status.get(0) != CL10.CL_SUCCESS
+                    || program == 0L
+                    || CL10.clBuildProgram(program, devices, "", null, 0L) != CL10.CL_SUCCESS) {
+                release(program, CL10::clReleaseProgram);
+                return 0L;
+            }
+            return program;
+        } catch (RuntimeException failure) {
+            release(program, CL10::clReleaseProgram);
+            return 0L;
+        } finally {
+            MemoryUtil.memFree(bytes);
+        }
+    }
+
+    private static void storeBinary(long program, Path path) {
+        ByteBuffer bytes = null;
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer sizes = stack.mallocPointer(1);
+            if (CL10.clGetProgramInfo(program, CL10.CL_PROGRAM_BINARY_SIZES, sizes, null) != CL10.CL_SUCCESS
+                    || sizes.get(0) <= 0
+                    || sizes.get(0) > 64L * 1024 * 1024) {
+                return;
+            }
+            bytes = MemoryUtil.memAlloc(Math.toIntExact(sizes.get(0)));
+            PointerBuffer binaries = stack.pointers(bytes);
+            if (CL10.clGetProgramInfo(program, CL10.CL_PROGRAM_BINARIES, binaries, null) == CL10.CL_SUCCESS) {
+                byte[] binary = new byte[bytes.remaining()];
+                bytes.get(binary);
+                OpenCLProgramBinaryCache.write(path, binary);
+            }
+        } catch (RuntimeException failure) {
+            LOGGER.debug("OpenCL 程序二进制导出失败: {}", failure.getMessage());
+        } finally {
+            if (bytes != null) {
+                MemoryUtil.memFree(bytes);
+            }
         }
     }
 

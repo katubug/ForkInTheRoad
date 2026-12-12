@@ -8,8 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -20,6 +18,7 @@ import net.shiroha233.roadweaver.api.RoadNetworkApi;
 import net.shiroha233.roadweaver.client.map.ClientMapAccessGuard;
 import net.shiroha233.roadweaver.core.model.MapLoadPhase;
 import net.shiroha233.roadweaver.client.map.screen.RoadMapScreen;
+import net.shiroha233.roadweaver.map.MapTeleportService;
 import net.shiroha233.roadweaver.map.data.MapDataCollector;
 import net.shiroha233.roadweaver.map.data.MapSnapshot;
 import net.shiroha233.roadweaver.client.map.cache.MapSnapshotCache;
@@ -117,22 +116,8 @@ public final class MapNetwork {
     private static void handleTeleportRequest(MapNetworkPayloads.MapTeleportPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
-            if (!player.isCreative() && !player.hasPermissions(2)) {
-                PacketDistributor.sendToPlayer(player, new MapNetworkPayloads.MapTeleportAckPayload(false, 0, 0, 0));
-                return;
-            }
-
-            ServerLevel level = player.serverLevel();
-            int x = payload.x();
-            int z = payload.z();
-            level.getChunkSource().getChunkFuture(x >> 4, z >> 4, ChunkStatus.FULL, true)
-                    .thenAccept(ignored -> level.getServer().execute(() -> {
-                        if (player.isRemoved() || player.hasDisconnected()) return;
-                        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                        y = y <= level.getMinBuildHeight() ? level.getSeaLevel() + 1 : y + 1;
-                        player.teleportTo(level, x + 0.5, y, z + 0.5, player.getYRot(), player.getXRot());
-                        PacketDistributor.sendToPlayer(player, new MapNetworkPayloads.MapTeleportAckPayload(true, x, y, z));
-                    }));
+            MapTeleportService.accept(player, payload.x(), payload.z(),
+                    ack -> PacketDistributor.sendToPlayer(player, ack));
         });
     }
 
@@ -140,12 +125,7 @@ public final class MapNetwork {
         context.enqueueWork(() -> {
             var player = Minecraft.getInstance().player;
             if (player == null) return;
-            if (payload.success()) {
-                player.displayClientMessage(
-                        Component.translatable("gui.roadweaver.map.teleport.success_pos", payload.x(), payload.y(), payload.z()), true);
-            } else {
-                player.displayClientMessage(Component.translatable("gui.roadweaver.map.teleport.denied"), true);
-            }
+            player.displayClientMessage(payload.message(), true);
         });
     }
 

@@ -5,7 +5,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * 结构点图标的分类与扁平化绘制。
@@ -15,6 +17,7 @@ public final class StructureIconRenderer {
     private static final int BORDER_COLOR = 0xE0101214;
     private static final int UNKNOWN_BACKGROUND = 0xE0282C31;
     private static final int UNKNOWN_TEXT = 0xFFF4F1E8;
+    private static final Map<String, ResourceLocation> SPRITES = sprites();
 
     private StructureIconRenderer() {}
 
@@ -33,6 +36,14 @@ public final class StructureIconRenderer {
         int drawY = centerY - iconSize / 2;
         if (drawX > right || drawX + iconSize < left || drawY > bottom || drawY + iconSize < top) return;
 
+        ResourceLocation sprite = structureId == null ? null : SPRITES.get(structureId);
+        if (sprite != null) {
+            // sprites bring their own outline, no backing box
+            RenderSystem.enableBlend();
+            graphics.blitSprite(sprite, drawX, drawY, iconSize, iconSize);
+            RenderSystem.disableBlend();
+            return;
+        }
         graphics.fill(drawX - 1, drawY - 1, drawX + iconSize + 1, drawY + iconSize + 1, BORDER_COLOR);
         if (isVillageStructure(structureId)) {
             drawVillagerFace(graphics, drawX, drawY, iconSize);
@@ -60,6 +71,31 @@ public final class StructureIconRenderer {
         graphics.fill(x0, y1, x1 + 1, y1 + 1, color);
         graphics.fill(x0, y0, x0 + 1, y1 + 1, color);
         graphics.fill(x1, y0, x1 + 1, y1 + 1, color);
+    }
+
+    private static Map<String, ResourceLocation> sprites() {
+        Map<String, ResourceLocation> sprites = new HashMap<>();
+        for (String name : new String[] {
+                "ancient_city", "bastion_remnant", "buried_treasure", "desert_pyramid", "end_city",
+                "fortress", "igloo", "jungle_pyramid", "mansion", "monument", "nether_fossil",
+                "ocean_ruin_cold", "ocean_ruin_warm", "pillager_outpost", "stronghold", "swamp_hut",
+                "trail_ruins", "trial_chambers", "village_desert", "village_plains", "village_savanna",
+                "village_snowy", "village_taiga", "mineshaft", "shipwreck", "ruined_portal"
+        }) {
+            bind(sprites, name, name);
+        }
+        bind(sprites, "mineshaft_mesa", "mineshaft");
+        bind(sprites, "shipwreck_beached", "shipwreck");
+        for (String variant : new String[] {"desert", "jungle", "mountain", "nether", "ocean", "swamp"}) {
+            bind(sprites, "ruined_portal_" + variant, "ruined_portal");
+        }
+        return Map.copyOf(sprites);
+    }
+
+    private static void bind(Map<String, ResourceLocation> sprites, String structure, String sprite) {
+        ResourceLocation location = ResourceLocation.fromNamespaceAndPath("roadweaver", "map/structures/" + sprite);
+        sprites.put("minecraft:" + structure, location);
+        sprites.put(structure, location);
     }
 
     private static boolean isVillageStructure(String structureId) {

@@ -26,9 +26,12 @@ public final class ServerPlanningHooks {
     private static int tick;
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            CacheManager.onServerStarted();
+        // spawn planning runs before SERVER_STARTED, so set up caches/pools here or they get wiped mid-plan
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            CacheManager.onServerStarting();
             ThreadPoolManager.onServerStarted(server);
+        });
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             IdleRoadGenerationService.onServerStarted();
             
             ServerLevel level = server.getLevel(net.minecraft.world.level.Level.OVERWORLD);

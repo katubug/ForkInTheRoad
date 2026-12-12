@@ -9,12 +9,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.shiroha233.roadweaver.api.RoadNetworkApi;
 import net.shiroha233.roadweaver.client.map.ClientMapAccessGuard;
 import net.shiroha233.roadweaver.core.model.MapLoadPhase;
 import net.shiroha233.roadweaver.client.map.screen.RoadMapScreen;
+import net.shiroha233.roadweaver.map.MapTeleportService;
 import net.shiroha233.roadweaver.map.data.MapDataCollector;
 import net.shiroha233.roadweaver.map.data.MapSnapshot;
 import net.shiroha233.roadweaver.client.map.cache.MapSnapshotCache;
@@ -89,7 +88,8 @@ public final class MapNetwork {
         });
 
         ServerPlayNetworking.registerGlobalReceiver(MapNetworkPayloads.TP_REQ, (payload, context) ->
-                context.server().execute(() -> handleTeleport(payload, context.player(), context.server()))
+                context.server().execute(() -> MapTeleportService.accept(context.player(), payload.x(), payload.z(),
+                        ack -> ServerPlayNetworking.send(context.player(), ack)))
         );
 
         ServerPlayNetworking.registerGlobalReceiver(MapNetworkPayloads.MAN_REQ, (payload, context) ->
@@ -166,12 +166,7 @@ public final class MapNetwork {
         ClientPlayNetworking.registerGlobalReceiver(MapNetworkPayloads.TP_ACK, (payload, context) ->
                 context.client().execute(() -> {
                     if (context.player() == null) return;
-                    if (payload.success()) {
-                        context.player().displayClientMessage(
-                                Component.translatable("gui.roadweaver.map.teleport.success_pos", payload.x(), payload.y(), payload.z()), true);
-                    } else {
-                        context.player().displayClientMessage(Component.translatable("gui.roadweaver.map.teleport.denied"), true);
-                    }
+                    context.player().displayClientMessage(payload.message(), true);
                 })
         );
 
@@ -229,27 +224,6 @@ public final class MapNetwork {
             case ROADS -> MapDataCollector.buildRoadsSnapshot(level, minX, minZ, maxX, maxZ);
             case CONNECTIONS -> MapDataCollector.buildConnectionsSnapshot(level, minX, minZ, maxX, maxZ);
         };
-    }
-
-    private static void handleTeleport(MapNetworkPayloads.MapTeleportPayload payload,
-                                       ServerPlayer player,
-                                       net.minecraft.server.MinecraftServer server) {
-        if (!player.isCreative() && !player.hasPermissions(2)) {
-            ServerPlayNetworking.send(player, new MapNetworkPayloads.MapTeleportAckPayload(false, 0, 0, 0));
-            return;
-        }
-
-        var level = player.serverLevel();
-        int x = payload.x();
-        int z = payload.z();
-        level.getChunkSource().getChunkFuture(x >> 4, z >> 4, ChunkStatus.FULL, true)
-                .thenAccept(ignored -> server.execute(() -> {
-                    if (player.isRemoved() || player.hasDisconnected()) return;
-                    int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                    y = y <= level.getMinBuildHeight() ? level.getSeaLevel() + 1 : y + 1;
-                    player.teleportTo(level, x + 0.5, y, z + 0.5, player.getYRot(), player.getXRot());
-                    ServerPlayNetworking.send(player, new MapNetworkPayloads.MapTeleportAckPayload(true, x, y, z));
-                }));
     }
 
     public static void requestSnapshot(int requestSeq,

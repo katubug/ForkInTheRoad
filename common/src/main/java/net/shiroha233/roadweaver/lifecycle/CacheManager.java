@@ -40,7 +40,7 @@ public final class CacheManager {
 
     private CacheManager() {}
 
-    public static void onServerStarted() {
+    public static void onServerStarting() {
         RoadsideStructureRegistry.clearCache();
         BridgeTemplateStructureRegistry.clearCache();
         RoadSpatialIndex.clearAllCache();

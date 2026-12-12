@@ -5,17 +5,14 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.shiroha233.roadweaver.client.map.MapView;
-import net.shiroha233.roadweaver.map.tile.core.MapTileAoi;
 import net.shiroha233.roadweaver.map.tile.core.MapTileCoord;
 import net.shiroha233.roadweaver.map.tile.core.MapTileLayer;
 import net.shiroha233.roadweaver.map.tile.core.MapTileRect;
 import net.shiroha233.roadweaver.map.tile.core.MapTileScheme;
 import net.shiroha233.roadweaver.map.tile.storage.ServerMapTileStorage;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.List;
 
 /**
  * 单人模式低精度瓦片调度器。
@@ -24,11 +21,12 @@ import java.util.Set;
 public abstract class AbstractSingleplayerTileManager {
     private ServerLevel level;
     private MapTileRect visibleRect;
-    private int zoom;
+    private List<VisibleTile> visibleTiles = List.of();
     private boolean lastRenderHadTexture;
 
-    public synchronized void request(ServerLevel level, MapTileAoi aoi, MapView view, int contentW, int contentH) {
+    public void request(ServerLevel level, MapView view, int contentW, int contentH) {
         if (level == null || view == null || contentW <= 0 || contentH <= 0) {
+            clear();
             return;
         }
         int nextZoom = chooseZoom(view, contentW, contentH);
@@ -38,9 +36,17 @@ public abstract class AbstractSingleplayerTileManager {
                 (int) Math.floor(view.getMinZ()),
                 (int) Math.ceil(view.getMaxX()),
                 (int) Math.ceil(view.getMaxZ()));
+        // same tiles as last frame, skip rebuilding paths
+        if (this.level == level && viewRect.equals(visibleRect)) {
+            return;
+        }
         this.level = level;
         this.visibleRect = viewRect;
-        this.zoom = nextZoom;
+        MapTileLayer selectedLayer = layer();
+        this.visibleTiles = viewRect.coords().stream()
+                .map(coord -> new VisibleTile(coord, ServerMapTileStorage.path(level, selectedLayer, coord)))
+                .filter(tile -> tile.path() != null)
+                .toList();
     }
 
     public void render(GuiGraphics g,
@@ -55,27 +61,18 @@ public abstract class AbstractSingleplayerTileManager {
             return;
         }
         lastRenderHadTexture = false;
-        Set<String> viewportKeys = new HashSet<>();
-
-        for (MapTileCoord coord : visibleRect.coords()) {
-            Path path = ServerMapTileStorage.path(level, layer(), coord);
-            if (path == null || !Files.exists(path)) continue;
-
-            String key = path.toAbsolutePath().normalize().toString();
-            viewportKeys.add(key);
-
-            ResourceLocation texture = ClientMapTileTextureCache.getOrLoad(mc, path, true);
+        long now = System.nanoTime();
+        for (VisibleTile tile : visibleTiles) {
+            ResourceLocation texture = ClientMapTileTextureCache.getOrLoad(mc, tile.path(), now);
             if (texture == null) continue;
 
             lastRenderHadTexture = true;
-            blitTile(g, texture, coord, view, mapX, mapY, contentW, contentH);
+            blitTile(g, texture, tile.coord(), view, mapX, mapY, contentW, contentH);
         }
-
-        ClientMapTileTextureCache.trimToViewport(mc, viewportKeys);
     }
 
     public int zoom() {
-        return zoom;
+        return visibleRect == null ? 0 : visibleRect.zoom();
     }
 
     public MapTileRect visibleRect() {
@@ -86,10 +83,10 @@ public abstract class AbstractSingleplayerTileManager {
         return lastRenderHadTexture;
     }
 
-    public synchronized void clear() {
+    public void clear() {
         this.level = null;
         this.visibleRect = null;
-        this.zoom = 0;
+        this.visibleTiles = List.of();
         this.lastRenderHadTexture = false;
     }
 
@@ -123,4 +120,6 @@ public abstract class AbstractSingleplayerTileManager {
         double blocksPerPixel = 1.0 / ppb;
         return MapTileScheme.zoomForBlocksPerPixel(blocksPerPixel);
     }
+
+    private record VisibleTile(MapTileCoord coord, Path path) {}
 }

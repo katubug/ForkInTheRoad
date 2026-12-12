@@ -60,7 +60,7 @@ public final class BridgeTemplateStructureRegistry {
                 voxelGrid = new BlockState[size.getX()][size.getY()][size.getZ()];
 
                 CompoundTag tag = template.save(new CompoundTag());
-                ListTag palette = tag.getList("palette", 10);
+                ListTag palette = resolvePalette(tag);
                 ListTag blocks = tag.getList("blocks", 10);
 
                 parseVoxel(palette, blocks);
@@ -121,6 +121,15 @@ public final class BridgeTemplateStructureRegistry {
             return structure;
         }
 
+        // save() writes "palettes" instead of "palette" when a template has more than one
+        private static ListTag resolvePalette(CompoundTag tag) {
+            ListTag palettes = tag.getList("palettes", 9);
+            if (!palettes.isEmpty()) {
+                return palettes.getList(0);
+            }
+            return tag.getList("palette", 10);
+        }
+
         private void parseVoxel(ListTag paletteTag, ListTag blocksTag) {
             List<BlockState> palette = new ArrayList<>();
 
@@ -140,6 +149,9 @@ public final class BridgeTemplateStructureRegistry {
 
                 int state = blockTag.getInt("state");
 
+                if (state < 0 || state >= palette.size()) {
+                    continue;
+                }
                 if (x >= 0 && x < size.getX() && y >= 0 && y < size.getY() && z >= 0 && z < size.getZ()) {
                     voxelGrid[x][y][z] = palette.get(state);
                 }

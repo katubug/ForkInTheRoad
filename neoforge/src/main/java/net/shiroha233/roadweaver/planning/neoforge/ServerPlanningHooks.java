@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
@@ -27,6 +28,7 @@ public final class ServerPlanningHooks {
     }
 
     public static void register(IEventBus modEventBus) {
+        NeoForge.EVENT_BUS.addListener(ServerPlanningHooks::onServerAboutToStart);
         NeoForge.EVENT_BUS.addListener(ServerPlanningHooks::onServerStarted);
         NeoForge.EVENT_BUS.addListener(ServerPlanningHooks::onServerTick);
         NeoForge.EVENT_BUS.addListener(ServerPlanningHooks::onServerStopping);
@@ -44,10 +46,14 @@ public final class ServerPlanningHooks {
         }
     }
 
-    private static void onServerStarted(ServerStartedEvent event) {
+    // spawn planning runs before ServerStartedEvent, so set up caches/pools here or they get wiped mid-plan
+    private static void onServerAboutToStart(ServerAboutToStartEvent event) {
         tick = 0;
-        CacheManager.onServerStarted();
+        CacheManager.onServerStarting();
         ThreadPoolManager.onServerStarted(event.getServer());
+    }
+
+    private static void onServerStarted(ServerStartedEvent event) {
         IdleRoadGenerationService.onServerStarted();
 
         ServerLevel overworld = event.getServer().getLevel(Level.OVERWORLD);

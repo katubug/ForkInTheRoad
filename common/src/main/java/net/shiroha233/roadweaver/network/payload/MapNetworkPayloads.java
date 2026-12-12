@@ -2,6 +2,7 @@ package net.shiroha233.roadweaver.network.payload;
 
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -16,6 +17,7 @@ import net.shiroha233.roadweaver.planning.pipeline.AutomaticPlanningSamplingBoun
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MapNetworkPayloads {
     private static final int MAX_AUTOMATIC_PLANNING_SAMPLING_REGIONS = 256;
@@ -145,14 +147,36 @@ public class MapNetworkPayloads {
         @Override public Type<MapTeleportPayload> type() { return TP_REQ; }
     }
 
-    public record MapTeleportAckPayload(boolean success, int x, int y, int z) implements CustomPacketPayload {
+    public enum TeleportStatus {
+        SUCCESS, DENIED, INVALID_TARGET, LOAD_FAILED, UNSAFE_LANDING, BUSY, UNAVAILABLE;
+
+        private static final TeleportStatus[] VALUES = values();
+        public static final StreamCodec<FriendlyByteBuf, TeleportStatus> CODEC = ByteBufCodecs.VAR_INT.map(
+            id -> id >= 0 && id < VALUES.length ? VALUES[id] : UNAVAILABLE, TeleportStatus::ordinal).cast();
+    }
+
+    public record MapTeleportAckPayload(TeleportStatus status, int x, int y, int z) implements CustomPacketPayload {
         public static final StreamCodec<FriendlyByteBuf, MapTeleportAckPayload> CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, MapTeleportAckPayload::success,
+            TeleportStatus.CODEC, MapTeleportAckPayload::status,
             ByteBufCodecs.VAR_INT, MapTeleportAckPayload::x,
             ByteBufCodecs.VAR_INT, MapTeleportAckPayload::y,
             ByteBufCodecs.VAR_INT, MapTeleportAckPayload::z,
             MapTeleportAckPayload::new
         );
+
+        public static MapTeleportAckPayload of(TeleportStatus status) {
+            return new MapTeleportAckPayload(status, 0, 0, 0);
+        }
+
+        public Component message() {
+            return switch (status) {
+                case SUCCESS -> Component.translatable("gui.roadweaver.map.teleport.success_pos", x, y, z);
+                case DENIED -> Component.translatable("gui.roadweaver.map.teleport.denied");
+                default -> Component.translatable(
+                    "gui.roadweaver.map.teleport." + status.name().toLowerCase(Locale.ROOT));
+            };
+        }
+
         @Override public Type<MapTeleportAckPayload> type() { return TP_ACK; }
     }
 

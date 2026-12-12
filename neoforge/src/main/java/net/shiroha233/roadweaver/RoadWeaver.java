@@ -11,7 +11,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PermissionsChangedEvent;
 import net.shiroha233.roadweaver.command.MapAccessCommand;
 import net.shiroha233.roadweaver.config.ConfigService;
-import net.shiroha233.roadweaver.datagen.RoadWeaverDataGenerator;
 import net.shiroha233.roadweaver.network.neoforge.MapNetwork;
 import net.shiroha233.roadweaver.persistence.files.FileBackedAccurateSampleStore;
 import net.shiroha233.roadweaver.planning.neoforge.ServerPlanningHooks;
@@ -36,7 +35,6 @@ public class RoadWeaver {
         ConfigService.load();
         AccurateSampleStoreProviders.install(level -> FileBackedAccurateSampleStore.create(level));
 
-        modEventBus.addListener(RoadWeaverDataGenerator::gatherData);
         StructureRegistry.register(modEventBus);
         RoadFeatureRegistry.register(modEventBus);
         MapNetwork.register(modEventBus);

@@ -16,6 +16,7 @@ import net.shiroha233.roadweaver.client.debug.RawPathDebugOverlay;
 import net.shiroha233.roadweaver.client.map.screen.RoadMapScreen;
 import net.shiroha233.roadweaver.client.map.cache.ClientMapNotes;
 import net.shiroha233.roadweaver.client.map.cache.MapSnapshotCache;
+import net.shiroha233.roadweaver.client.map.tile.ClientMapTileTextureCache;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = RoadWeaver.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -38,7 +39,7 @@ public class ClientInit {
         public static void onClientTick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
-            if (OPEN_MAP == null) return;
+            if (OPEN_MAP == null || DEBUG_RAW_PATHS == null) return;
             if (mc.screen == null) {
                 while (DEBUG_RAW_PATHS.consumeClick()) RawPathDebugOverlay.toggle(mc);
             }
@@ -65,6 +66,7 @@ public class ClientInit {
             RawPathDebugOverlay.reset();
             ClientMapAccessGuard.reset();
             MapSnapshotCache.clearNow();
+            ClientMapTileTextureCache.clear(Minecraft.getInstance());
             ClientMapNotes.onWorldLeave();
         }
 
