@@ -1,6 +1,6 @@
 /* 文件职责：配置 NeoForge 平台的编译、运行与发布依赖。 */
 plugins {
-	id 'com.gradleup.shadow' version '8.3.6'
+	id 'com.gradleup.shadow' version '9.2.2'
 }
 
 architectury {
@@ -12,14 +12,14 @@ loom {
     runs {
         client {
             client()
-            name "NeoForge Client"
+            name = "NeoForge Client"
             runDir "run/client"
             vmArgs "-Dneoforge.enabledGameTestNamespace=roadweaver"
             programArgs "--username", "Player1"
         }
         server {
             server()
-            name "NeoForge Server"
+            name = "NeoForge Server"
             runDir "run/server"
             vmArgs "-Dneoforge.enabledGameTestNamespace=roadweaver",
                    "-Xmx2G",
@@ -110,32 +110,28 @@ jar {
 repositories {
     mavenCentral()
     maven {
-        url "https://maven.shedaniel.me/"
-        name "Shedaniel Maven"
+        url = "https://maven.shedaniel.me/"
+        name = "Shedaniel Maven"
     }
     maven {
         url = "https://api.modrinth.com/maven"
         name = "Modrinth Maven"
     }
     maven {
-        url "https://bmclapi2.bangbang93.com/maven/"
-        name "NeoForge Mirror"
+        url = "https://bmclapi2.bangbang93.com/maven/"
+        name = "NeoForge Mirror"
     }
     maven {
-        url "https://maven.neoforged.net/releases/"
-        name "NeoForge"
+        url = "https://maven.neoforged.net/releases/"
+        name = "NeoForge"
     }
     maven {
-        url "https://maven.architectury.dev/"
-        name "Architectury"
+        url = "https://maven.architectury.dev/"
+        name = "Architectury"
     }
     maven {
-        url "https://cursemaven.com"
-        name "CurseMaven"
-    }
-    maven {
-        url "https://repo.lwjgl.org/"
-        name "LWJGL Maven"
+        url = "https://cursemaven.com"
+        name = "CurseMaven"
     }
 }
 
@@ -162,8 +158,8 @@ tasks.named('processResources', ProcessResources).configure {
 
 dependencies {
     // Common 模块 - 添加源代码到编译路径
-    common(project(path: ":common", configuration: "namedElements")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive false }
+    common(project(path: ":common", configuration: "namedElements")) { transitive = false }
+    shadowCommon(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive = false }
 
     // NeoForge 平台
     neoForge "net.neoforged:neoforge:${neoforge_version}"
