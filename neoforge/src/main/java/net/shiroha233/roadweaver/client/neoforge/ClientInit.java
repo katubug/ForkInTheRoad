@@ -15,6 +15,7 @@ import net.shiroha233.roadweaver.client.map.ClientMapAccessGuard;
 import net.shiroha233.roadweaver.client.debug.RawPathDebugOverlay;
 import net.shiroha233.roadweaver.client.map.screen.RoadMapScreen;
 import net.shiroha233.roadweaver.client.map.cache.ClientMapNotes;
+import net.shiroha233.roadweaver.client.map.cache.MapDataStorage;
 import net.shiroha233.roadweaver.client.map.cache.MapSnapshotCache;
 import net.shiroha233.roadweaver.client.map.tile.ClientMapTileTextureCache;
 import org.lwjgl.glfw.GLFW;
@@ -57,7 +58,10 @@ public class ClientInit {
         public static void onPlayerLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
             RawPathDebugOverlay.reset();
             ClientMapAccessGuard.reset();
+            // never got set on neoforge, so the snapshot cache did nothing
+            MapSnapshotCache.setCurrentWorldId(MapDataStorage.getWorldId());
             MapSnapshotCache.clearNow();
+            ClientMapTileTextureCache.clear(Minecraft.getInstance());
             ClientMapNotes.onWorldJoin();
         }
 
@@ -66,6 +70,7 @@ public class ClientInit {
             RawPathDebugOverlay.reset();
             ClientMapAccessGuard.reset();
             MapSnapshotCache.clearNow();
+            MapSnapshotCache.setCurrentWorldId(null);
             ClientMapTileTextureCache.clear(Minecraft.getInstance());
             ClientMapNotes.onWorldLeave();
         }
