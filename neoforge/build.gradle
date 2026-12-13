@@ -180,7 +180,15 @@ dependencies {
     
     // DynamicTrees - 可选依赖，用于 Mixin 兼容
     modCompileOnly "maven.modrinth:vdjF5PL5:${project.dynamictrees_version}"
-    modRuntimeOnly "maven.modrinth:vdjF5PL5:${project.dynamictrees_version}"
+    if (project.findProperty("enableDynamicTreesRuntime") == "true") {
+        modRuntimeOnly "maven.modrinth:vdjF5PL5:${project.dynamictrees_version}"
+    }
+
+    // Dynamic Waters - optional compat, never bundled
+    modCompileOnly("maven.modrinth:dynamic-waters-realistic-flowing-rivers:${project.dynamicwaters_version}") { transitive = false }
+    if (project.findProperty("enableDynamicWatersRuntime") != "false") {
+        modRuntimeOnly("maven.modrinth:dynamic-waters-realistic-flowing-rivers:${project.dynamicwaters_version}") { transitive = false }
+    }
 
     // Touhou Little Maid (车万女仆)
     if (project.findProperty("enableTouhouLittleMaidRuntime") == "true") {

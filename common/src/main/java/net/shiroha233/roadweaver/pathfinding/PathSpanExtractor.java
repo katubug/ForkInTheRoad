@@ -9,6 +9,7 @@ import net.shiroha233.roadweaver.terrain.AccurateHeightSampler;
 import net.shiroha233.roadweaver.terrain.accurate.AccurateHeightSample;
 import net.shiroha233.roadweaver.terrain.TerrainSamplingCache;
 import net.shiroha233.roadweaver.terrain.api.PathTerrainField;
+import net.shiroha233.roadweaver.terrain.api.ExternalWater;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,7 +100,8 @@ public final class PathSpanExtractor {
                                          BlockPos pos,
                                          int minWaterDepth) {
         if (terrain != null && terrain.hasAccurateSample(pos.getX(), pos.getZ())) {
-            return terrain.isBridgeWater(pos.getX(), pos.getZ(), minWaterDepth);
+            if (terrain.isBridgeWater(pos.getX(), pos.getZ(), minWaterDepth)) return true;
+            return isExternalWater(level, pos, terrain.height(pos.getX(), pos.getZ()), minWaterDepth);
         }
         int sea = level.getSeaLevel();
         AccurateHeightSample sample = samples.get(AccurateHeightSample.key(pos.getX(), pos.getZ()));
@@ -109,7 +111,15 @@ public final class PathSpanExtractor {
         boolean heightWater = (surfaceY <= sea + 1) && (oceanFloor < surfaceY - 1);
         boolean waterColumn = biomeWater || heightWater;
         int waterDepth = waterColumn ? Math.max(0, sea - oceanFloor) : 0;
-        return waterColumn && waterDepth >= Math.max(1, minWaterDepth);
+        if (waterColumn && waterDepth >= Math.max(1, minWaterDepth)) return true;
+        return isExternalWater(level, pos, surfaceY, minWaterDepth);
+    }
+
+    // rivers other mods carve after noise, our sampling can't see those
+    private static boolean isExternalWater(ServerLevel level, BlockPos pos, int ground, int minWaterDepth) {
+        if (!ExternalWater.active()) return false;
+        ExternalWater.Waterline water = ExternalWater.at(level, pos.getX(), pos.getZ(), ground);
+        return water != null && water.depth() >= Math.max(1, minWaterDepth);
     }
 
     private static void appendBridgeSpan(List<RoadSpan> spans,

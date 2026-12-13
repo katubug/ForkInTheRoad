@@ -18,9 +18,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-/**
- * 地图瓦片纹理缓存，后台检查与解码瓦片，客户端线程更新纹理。
- */
+// map tile textures: files get checked and decoded off-thread, uploaded on the client thread
 public final class ClientMapTileTextureCache {
     private static final Logger LOGGER = LoggerFactory.getLogger("roadweaver");
     private static final int MAX_ENTRIES = 768;
@@ -37,9 +35,7 @@ public final class ClientMapTileTextureCache {
 
     private ClientMapTileTextureCache() {}
 
-    /**
-     * 返回已加载的纹理，并在需要时安排后台检查。
-     */
+    // returns whatever is loaded now, queues a recheck if due
     static synchronized ResourceLocation getOrLoad(Minecraft client, Path path, long now) {
         if (client == null || path == null) {
             return null;
@@ -58,9 +54,6 @@ public final class ClientMapTileTextureCache {
         return tile.location;
     }
 
-    /**
-     * 清除当前世界的瓦片纹理和后台任务的登记。
-     */
     public static synchronized void clear(Minecraft client) {
         for (Tile tile : CACHE.values()) {
             release(client, tile);
@@ -89,7 +82,7 @@ public final class ClientMapTileTextureCache {
             modified = null;
         } catch (IOException | RuntimeException failure) {
             // tiles are written atomically, so just retry next check
-            LOGGER.debug("读取地图瓦片失败，将重试：{}", path, failure);
+            LOGGER.debug("Failed to read map tile, will retry: {}", path, failure);
             modified = previous;
         } finally {
             FileTime resultTime = modified;
@@ -135,7 +128,7 @@ public final class ClientMapTileTextureCache {
             } else {
                 texture.close();
             }
-            LOGGER.warn("上传地图瓦片纹理失败：{}", path, failure);
+            LOGGER.warn("Failed to upload map tile texture: {}", path, failure);
         }
     }
 

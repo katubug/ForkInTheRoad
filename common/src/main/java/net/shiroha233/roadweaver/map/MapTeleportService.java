@@ -1,4 +1,3 @@
-/* 文件职责：服务端校验并执行地图传送请求。 */
 package net.shiroha233.roadweaver.map;
 
 import net.minecraft.core.BlockPos;
@@ -31,9 +30,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/**
- * 地图传送：校验权限与落点，加载目标区块后传送，并保证释放区块票据。
- */
+// map teleport: checks permission and landing spot, loads the chunk, always drops the ticket after
 public final class MapTeleportService {
     private static final Logger LOGGER = LoggerFactory.getLogger("roadweaver");
     private static final int LOAD_TIMEOUT_SECONDS = 20;
@@ -44,9 +41,7 @@ public final class MapTeleportService {
 
     private MapTeleportService() {}
 
-    /**
-     * 在服务端主线程受理传送请求。
-     */
+    // server thread only
     public static void accept(ServerPlayer player, int x, int z, Consumer<MapTeleportAckPayload> send) {
         if (player.isRemoved() || player.hasDisconnected()) {
             return;
@@ -79,7 +74,7 @@ public final class MapTeleportService {
         } catch (RuntimeException failure) {
             PENDING.remove(player);
             chunks.removeRegionTicket(TELEPORT_TICKET, chunkPos, 0, chunkPos);
-            LOGGER.warn("加载传送目标区块失败 {}", chunkPos, failure);
+            LOGGER.warn("Failed to load teleport target chunk {}", chunkPos, failure);
             send.accept(MapTeleportAckPayload.of(TeleportStatus.LOAD_FAILED));
             return;
         }
@@ -105,7 +100,7 @@ public final class MapTeleportService {
                                 ? chunks.getChunkNow(chunkPos.x, chunkPos.z) : null;
                         if (ready == null) {
                             if (failure != null) {
-                                LOGGER.debug("传送目标区块加载失败 {}", chunkPos, failure);
+                                LOGGER.debug("Teleport target chunk failed to load {}", chunkPos, failure);
                             }
                             send.accept(MapTeleportAckPayload.of(TeleportStatus.LOAD_FAILED));
                             return;

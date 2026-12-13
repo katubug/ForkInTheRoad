@@ -78,7 +78,7 @@ final class OpenCLProgramBinaryCache {
       }
       trim(path.getParent());
     } catch (IOException | SecurityException failure) {
-      LOGGER.debug("OpenCL 二进制缓存写入失败: {}", failure.getMessage());
+      LOGGER.debug("Failed to write OpenCL binary cache: {}", failure.getMessage());
     } finally {
       if (temporary != null) {
         try {

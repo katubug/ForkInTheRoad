@@ -42,7 +42,8 @@ public final class LoadingGenerationOverlayRenderer {
     private static final int BAR_HEIGHT = 5;
     private static final int LINE_GAP = 4;
     private static final int DEBUG_LINE_STEP = 11;
-    private static final int BOTTOM_MARGIN = 24;
+    // top of screen, dynamic waters draws its progress at the bottom
+    private static final int TOP_MARGIN = 8;
 
     private LoadingGenerationOverlayRenderer() {
     }
@@ -94,7 +95,7 @@ public final class LoadingGenerationOverlayRenderer {
                 + (debugLines.isEmpty() ? 0 : debugLines.size() * DEBUG_LINE_STEP + lineHeight);
 
         int left = (sw - cardWidth) / 2;
-        int top = Math.max(8, sh - cardHeight - BOTTOM_MARGIN);
+        int top = TOP_MARGIN;
 
         graphics.fill(left, top, left + cardWidth, top + cardHeight, CARD_BG);
         graphics.fill(left, top, left + cardWidth, top + 1, CARD_BORDER);

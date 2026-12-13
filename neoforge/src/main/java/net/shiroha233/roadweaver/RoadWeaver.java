@@ -2,6 +2,7 @@ package net.shiroha233.roadweaver;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -14,6 +15,7 @@ import net.shiroha233.roadweaver.config.ConfigService;
 import net.shiroha233.roadweaver.network.neoforge.MapNetwork;
 import net.shiroha233.roadweaver.persistence.files.FileBackedAccurateSampleStore;
 import net.shiroha233.roadweaver.planning.neoforge.ServerPlanningHooks;
+import net.shiroha233.roadweaver.compat.dynamicwaters.DynamicWatersCompat;
 import net.shiroha233.roadweaver.terrain.accurate.AccurateSampleStoreProviders;
 import net.shiroha233.roadweaver.worldgen.road.neoforge.RoadFeatureRegistry;
 import net.shiroha233.roadweaver.worldgen.structure.neoforge.StructureRegistry;
@@ -34,6 +36,10 @@ public class RoadWeaver {
 
         ConfigService.load();
         AccurateSampleStoreProviders.install(level -> FileBackedAccurateSampleStore.create(level));
+        // only touch the compat class when dw is there, it references dw classes
+        if (ModList.get().isLoaded("dynamicwaters")) {
+            DynamicWatersCompat.init();
+        }
 
         StructureRegistry.register(modEventBus);
         RoadFeatureRegistry.register(modEventBus);

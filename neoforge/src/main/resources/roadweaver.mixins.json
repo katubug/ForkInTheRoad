@@ -17,7 +17,9 @@
     "neoforge.ServerLevelStructureMixin",
     "neoforge.tyg.TreeFromStructureNBTFeatureMixin",
     "neoforge.rtf.RTFTemplateFeatureMixin",
-    "neoforge.rtf.RTFBushFeatureMixin"
+    "neoforge.rtf.RTFBushFeatureMixin",
+    "neoforge.dynamicwaters.DWRiverClearanceMixin",
+    "neoforge.dynamicwaters.DWMountainWaterMixin"
   ],
   "client": [
     "neoforge.CreateWorldScreenMixin",

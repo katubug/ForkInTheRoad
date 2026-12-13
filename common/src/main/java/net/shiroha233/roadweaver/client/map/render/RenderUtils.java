@@ -4,23 +4,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
 
-/**
- * 渲染工具类 - 绘制地图线段与三角形
- */
+// map lines and triangles
 public final class RenderUtils {
     private RenderUtils() {}
 
-    /**
-     * 将一条实线作为一个矩形提交给界面渲染器。
-     */
     public static void drawThickLine(GuiGraphics g, int x1, int y1, int x2, int y2, int color,
                                      int thickness, int left, int top, int right, int bottom) {
         drawStroke(g, x1, y1, x2, y2, color, thickness, 0, 0, left, top, right, bottom);
     }
 
-    /**
-     * 按原始端点对齐虚线，并跳过视口外的线段。
-     */
+    // dashes line up from the original start point
     public static void drawThickDashedLine(GuiGraphics g, int x1, int y1, int x2, int y2, int color, int thickness,
                                            int dash, int gap, int left, int top, int right, int bottom) {
         drawStroke(g, x1, y1, x2, y2, color, thickness, Math.max(1, dash), Math.max(1, gap),

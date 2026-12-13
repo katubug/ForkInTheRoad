@@ -108,14 +108,14 @@ public final class OpenCLBridge {
                 if (binary != null) {
                     long cached = loadBinary(context, device, binary);
                     if (cached != 0L) {
-                        LOGGER.info("OpenCL 程序二进制缓存命中 kernels={} loadMs={}",
+                        LOGGER.info("OpenCL program loaded from binary cache kernels={} loadMs={}",
                                 request.kernelNames().size(), (System.nanoTime() - started) / 1_000_000);
                         return cached;
                     }
-                    LOGGER.info("OpenCL 程序二进制缓存被驱动拒绝，重新编译");
+                    LOGGER.info("Driver rejected cached OpenCL binary, recompiling");
                 }
             } catch (RuntimeException failure) {
-                LOGGER.debug("OpenCL 程序二进制缓存不可用: {}", failure.getMessage());
+                LOGGER.debug("OpenCL binary cache unavailable: {}", failure.getMessage());
                 cachePath = null;
             }
         }
@@ -131,7 +131,7 @@ public final class OpenCLBridge {
             }
             if (cachePath != null) {
                 storeBinary(program, cachePath);
-                LOGGER.info("OpenCL 程序源码编译完成 kernels={} buildMs={}",
+                LOGGER.info("OpenCL program compiled from source kernels={} buildMs={}",
                         request.kernelNames().size(), (System.nanoTime() - started) / 1_000_000);
             }
             return program;
@@ -194,7 +194,7 @@ public final class OpenCLBridge {
                 OpenCLProgramBinaryCache.write(path, binary);
             }
         } catch (RuntimeException failure) {
-            LOGGER.debug("OpenCL 程序二进制导出失败: {}", failure.getMessage());
+            LOGGER.debug("Failed to export OpenCL program binary: {}", failure.getMessage());
         } finally {
             if (bytes != null) {
                 MemoryUtil.memFree(bytes);

@@ -2,6 +2,7 @@ package net.shiroha233.roadweaver.config;
 
 import net.shiroha233.roadweaver.config.sub.BridgeConfig;
 import net.shiroha233.roadweaver.config.sub.ClientConfig;
+import net.shiroha233.roadweaver.config.sub.CompatConfig;
 import net.shiroha233.roadweaver.config.sub.PathfindingCostConfig;
 import net.shiroha233.roadweaver.config.sub.PerformanceConfig;
 import net.shiroha233.roadweaver.config.sub.PlanningConfig;
@@ -29,6 +30,7 @@ public final class ModConfig {
     private RoadsideStructureConfig roadsideStructure = new RoadsideStructureConfig();
     private RoadsideVillageConfig roadsideVillage = new RoadsideVillageConfig();
     private ClientConfig client = new ClientConfig();
+    private CompatConfig compat = new CompatConfig();
 
     public void sanitize() {
         if (structurePrediction == null) structurePrediction = new StructurePredictionConfig();
@@ -40,6 +42,7 @@ public final class ModConfig {
         if (roadsideStructure == null) roadsideStructure = new RoadsideStructureConfig();
         if (roadsideVillage == null) roadsideVillage = new RoadsideVillageConfig();
         if (client == null) client = new ClientConfig();
+        if (compat == null) compat = new CompatConfig();
 
         structurePrediction.sanitize();
         planning.sanitize();
@@ -50,6 +53,7 @@ public final class ModConfig {
         roadsideStructure.sanitize();
         roadsideVillage.sanitize();
         client.sanitize();
+        compat.sanitize();
 
     }
 
@@ -64,6 +68,7 @@ public final class ModConfig {
     public RoadsideStructureConfig roadsideStructure() { return roadsideStructure; }
     public RoadsideVillageConfig roadsideVillage() { return roadsideVillage; }
     public ClientConfig client() { return client; }
+    public CompatConfig compat() { return compat; }
 
     public boolean loadingTipsEnabled() {
         return client.loadingTipsEnabled();

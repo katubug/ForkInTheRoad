@@ -15,6 +15,7 @@ import net.shiroha233.roadweaver.config.ConfigService;
 import net.shiroha233.roadweaver.config.ModConfig;
 import net.shiroha233.roadweaver.core.model.RoadData;
 import net.shiroha233.roadweaver.core.model.RoadSegmentPlacement;
+import net.shiroha233.roadweaver.terrain.api.ExternalWater;
 import net.shiroha233.roadweaver.worldgen.road.bridges.BridgeSegment;
 import net.shiroha233.roadweaver.worldgen.road.decoration.base.Decoration;
 import net.shiroha233.roadweaver.worldgen.road.decoration.system.DecorationExecutor;
@@ -141,6 +142,8 @@ public class PathFeature extends Feature<PathFeatureConfig> {
         }
 
         int deckY = server.getSeaLevel() + cfg.bridgeDeckClearance();
+        // per-bridge decks for water other mods carve above sea level, filled in lazily
+        Integer[] rangeDecks = ExternalWater.active() ? new Integer[bridgeRanges.size()] : null;
         BridgeSegmentPlanner.Context bridgeCtx = BridgeSegmentPlanner.newContext();
         
         for (int localIndex = 0; localIndex < slice.segmentCount(); localIndex++) {
@@ -190,13 +193,14 @@ public class PathFeature extends Feature<PathFeatureConfig> {
             if (bridgeEnabled && isBridge[i]) {
                 var line = bridgeSegment.getLine(i);
                 if (line == null || line.getTotalLength() <= 15) {
-                    BridgeSegmentPlanner.processSegment(world, seg, middle, prev, next, roadWidth, baseYForThis, deckY,
+                    BridgeSegmentPlanner.processSegment(world, seg, middle, prev, next, roadWidth, baseYForThis,
+                            deckFor(i, deckY, rangeDecks, bridgeRanges, middlePositions, baseYArr, server, cfg),
                             segmentIndex, random, cfg, bridgeRanges, baseYArr, i, bridgeCtx);
                 } else {
                     boolean success = BridgeSegmentPlannerNew.processSegment(world, line, seg, middle, prev);
                     if (!success) {
                         BridgeSegmentPlanner.processSegment(world, seg, middle, prev, next, roadWidth, baseYForThis,
-                                deckY,
+                                deckFor(i, deckY, rangeDecks, bridgeRanges, middlePositions, baseYArr, server, cfg),
                                 segmentIndex, random, cfg, bridgeRanges, baseYArr, i, bridgeCtx);
                     }
                 }
@@ -238,5 +242,41 @@ public class PathFeature extends Feature<PathFeatureConfig> {
     private static boolean contains(ChunkPos chunkPos, BlockPos pos) {
         return pos.getX() >= chunkPos.getMinBlockX() && pos.getX() <= chunkPos.getMaxBlockX()
                 && pos.getZ() >= chunkPos.getMinBlockZ() && pos.getZ() <= chunkPos.getMaxBlockZ();
+    }
+
+    // short bridges over water other mods carve above sea level need their own deck
+    private static int deckFor(int i, int seaDeck, Integer[] rangeDecks, List<int[]> ranges, List<BlockPos> mids,
+                               int[] baseY, ServerLevel level, ModConfig cfg) {
+        if (rangeDecks == null) return seaDeck;
+        for (int r = 0; r < ranges.size(); r++) {
+            int[] range = ranges.get(r);
+            if (i < range[0] || i > range[1]) continue;
+            if (rangeDecks[r] == null) rangeDecks[r] = externalDeck(range, seaDeck, mids, baseY, level, cfg);
+            return rangeDecks[r];
+        }
+        return seaDeck;
+    }
+
+    private static int externalDeck(int[] range, int seaDeck, List<BlockPos> mids, int[] baseY,
+                                    ServerLevel level, ModConfig cfg) {
+        int from = Math.max(0, range[0]);
+        int to = Math.min(mids.size() - 1, range[1]);
+        int step = Math.max(1, (to - from) / 8);
+        int top = Integer.MIN_VALUE;
+        for (int j = from; j <= to; j += step) {
+            BlockPos p = mids.get(j);
+            int ground = baseY != null && j < baseY.length ? baseY[j] : p.getY();
+            ExternalWater.Waterline water = ExternalWater.at(level, p.getX(), p.getZ(), ground);
+            if (water != null) top = Math.max(top, water.waterY());
+        }
+        if (top == Integer.MIN_VALUE) return seaDeck; // plain sea-level water
+        int deck = Math.max(seaDeck, top + cfg.bridgeDeckClearance());
+        if (baseY != null && baseY.length > 0) {
+            // gorges: stay level with the lower bank instead of dipping in
+            int left = baseY[Math.max(0, Math.min(baseY.length - 1, from - 1))];
+            int right = baseY[Math.max(0, Math.min(baseY.length - 1, to + 1))];
+            deck = Math.max(deck, Math.min(left, right));
+        }
+        return deck;
     }
 }

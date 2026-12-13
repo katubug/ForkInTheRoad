@@ -39,6 +39,10 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
             return isModLoaded("ohthetreesyoullgrow");
         }
         
+        if (mixinClassName.contains(".dynamicwaters.")) {
+            return isModLoaded("dynamicwaters");
+        }
+
         if (mixinClassName.contains("RTFTemplateFeatureMixin") || 
             mixinClassName.contains("RTFBushFeatureMixin")) {
             return isModLoaded("reterraforged");
