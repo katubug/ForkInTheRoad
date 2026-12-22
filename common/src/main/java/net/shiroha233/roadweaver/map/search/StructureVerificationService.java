@@ -19,6 +19,9 @@ import net.minecraft.core.Registry;
 
 import net.shiroha233.roadweaver.core.model.StructureInfo;
 import net.shiroha233.roadweaver.config.ConfigService;
+import net.shiroha233.roadweaver.terrain.api.ExternalWater;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +30,8 @@ import java.util.List;
  * 结构验证服务
  */
 public final class StructureVerificationService {
+    private static final Logger LOGGER = LoggerFactory.getLogger("roadweaver");
+
     private StructureVerificationService() {}
 
     public static List<StructureInfo> verifyPredictedStructures(ServerLevel level,
@@ -76,6 +81,7 @@ public final class StructureVerificationService {
         Registry<Structure> structureRegistry = registryAccess.registryOrThrow(Registries.STRUCTURE);
 
         ArrayList<StructureInfo> result = new ArrayList<>();
+        boolean waterCancels = ExternalWater.cancelsStructures();
 
         for (StructureInfo info : predicted) {
             String idStr = info.structureId();
@@ -119,8 +125,13 @@ public final class StructureVerificationService {
                     continue;
                 }
 
-                if (checkResult == StructureCheckResult.START_PRESENT || checkResult == StructureCheckResult.CHUNK_LOAD_NEEDED) {
+                if (checkResult == StructureCheckResult.START_PRESENT) {
                     verified = true;
+                    break;
+                }
+                if (checkResult == StructureCheckResult.CHUNK_LOAD_NEEDED) {
+                    // checkStart can't see water mods cancelling it
+                    verified = !waterCancels || generates(level, structure, chunkPos);
                     break;
                 }
             }
@@ -131,5 +142,18 @@ public final class StructureVerificationService {
         }
 
         return result;
+    }
+
+    // slow, does the whole layout, but it's the only way to get the other mod's real answer
+    private static boolean generates(ServerLevel level, Structure structure, ChunkPos pos) {
+        try {
+            ChunkGenerator generator = level.getChunkSource().getGenerator();
+            return structure.generate(level.registryAccess(), generator, generator.getBiomeSource(),
+                    level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(),
+                    pos, 0, level, structure.biomes()::contains).isValid();
+        } catch (Exception e) {
+            LOGGER.warn("Couldn't test structure at {}, keeping it", pos, e);
+            return true;
+        }
     }
 }

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class DWMountainWaterMixin {
     @Inject(remap = false, method = "isNearMountainWater", at = @At("HEAD"), cancellable = true, require = 0)
     private static void roadweaver$keepStructure(int x, int z, int radius, CallbackInfoReturnable<Boolean> cir) {
-        if (ConfigService.get().compat().dynamicWatersKeepStructures()) {
+        if (ConfigService.get().compat().dynamicWatersForceStructures()) {
             cir.setReturnValue(false);
         }
     }

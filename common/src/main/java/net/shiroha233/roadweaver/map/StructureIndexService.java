@@ -9,6 +9,7 @@ import net.shiroha233.roadweaver.core.model.StructureInfo;
 import net.shiroha233.roadweaver.persistence.StructureFileStorage;
 import net.shiroha233.roadweaver.map.search.StructurePredictor;
 import net.shiroha233.roadweaver.map.search.StructureVerificationService;
+import net.shiroha233.roadweaver.terrain.api.ExternalWater;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -118,6 +119,8 @@ public final class StructureIndexService {
                 + "|whitelist=" + String.join(",", wl)
                 + "|blacklist=" + String.join(",", bl);
         raw += "|scanWindowVersion=2";
+        // rescan when this flips, old predictions include cancelled ones
+        if (ExternalWater.cancelsStructures()) raw += "|waterCancels=1";
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] dig = md.digest(raw.getBytes(StandardCharsets.UTF_8));

@@ -18,7 +18,7 @@ public class DWRiverClearanceMixin {
     @Inject(remap = false, method = "clear", at = @At("HEAD"), cancellable = true, require = 0)
     private static void roadweaver$keepStructure(StructureStart start, ChunkGenerator generator, RandomState randomState,
                                                  CallbackInfoReturnable<StructureStart> cir) {
-        if (!ConfigService.get().compat().dynamicWatersKeepStructures()) return;
+        if (!ConfigService.get().compat().dynamicWatersForceStructures()) return;
         // mineshafts only get pieces trimmed, leave that alone or every corridor blocks the river
         if (start.getStructure().type() == StructureType.MINESHAFT) return;
         cir.setReturnValue(start);

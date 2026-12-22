@@ -19,6 +19,11 @@ public final class DynamicWatersCompat implements ExternalWater.Source {
     }
 
     @Override
+    public boolean cancelsStructures() {
+        return !ConfigService.get().compat().dynamicWatersForceStructures();
+    }
+
+    @Override
     public ExternalWater.Waterline at(ServerLevel level, int x, int z, int ground) {
         if (!ConfigService.get().compat().dynamicWatersBridges()) return null;
         // not set up for this world yet

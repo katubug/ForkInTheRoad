@@ -17,6 +17,9 @@ public final class ExternalWater {
          * @return the water there, or null for none
          */
         Waterline at(ServerLevel level, int x, int z, int ground);
+
+        /** true if it cancels structures its water reaches */
+        boolean cancelsStructures();
     }
 
     public record Waterline(int bedY, int waterY) {
@@ -31,6 +34,11 @@ public final class ExternalWater {
 
     public static boolean active() {
         return source != null;
+    }
+
+    public static boolean cancelsStructures() {
+        Source s = source;
+        return s != null && s.cancelsStructures();
     }
 
     public static Waterline at(ServerLevel level, int x, int z, int ground) {
