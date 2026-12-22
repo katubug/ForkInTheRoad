@@ -2,6 +2,8 @@ package net.shiroha233.roadweaver.persistence;
 
 import com.google.common.hash.Hasher;
 import com.google.common.hash.Hashing;
+import com.mojang.serialization.DynamicOps;
+import dev.architectury.platform.Platform;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -82,9 +84,7 @@ public final class WorldgenFingerprintService {
                 .orElseThrow(() -> new IllegalStateException("failed to encode noise settings identity")));
         byte[] settingsPayloadBytes = settingsHolder == null
                 ? new byte[0]
-                : serialize(NoiseGeneratorSettings.DIRECT_CODEC.encodeStart(registryNbtOps, settingsHolder.value())
-                .result()
-                .orElseThrow(() -> new IllegalStateException("failed to encode noise settings payload")));
+                : settingsPayload(registryNbtOps, settingsHolder.value());
 
         Hasher hasher = Hashing.sha256().newHasher();
         putString(hasher, DOMAIN);
@@ -96,6 +96,22 @@ public final class WorldgenFingerprintService {
         putBytes(hasher, settingsIdentityBytes);
         putBytes(hasher, settingsPayloadBytes);
         return new WorldgenFingerprint(hasher.hash().toString(), schemaVersion, dataVersion);
+    }
+
+    private static byte[] settingsPayload(DynamicOps<Tag> ops, NoiseGeneratorSettings settings) {
+        try {
+            return encodeSettings(ops, settings);
+        } catch (UnsupportedOperationException nestedHolder) {
+            // only retry when it breaks, so fingerprints that already work don't change
+            if (!Platform.isModLoaded("lithostitched")) throw nestedHolder;
+            return encodeSettings(ops, NestedHolderCollapser.collapse(settings));
+        }
+    }
+
+    private static byte[] encodeSettings(DynamicOps<Tag> ops, NoiseGeneratorSettings settings) {
+        return serialize(NoiseGeneratorSettings.DIRECT_CODEC.encodeStart(ops, settings)
+                .result()
+                .orElseThrow(() -> new IllegalStateException("failed to encode noise settings payload")));
     }
 
     public static String generatorIdentity(ChunkGenerator generator) {

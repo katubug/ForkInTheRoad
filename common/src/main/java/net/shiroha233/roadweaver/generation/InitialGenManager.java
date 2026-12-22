@@ -6,6 +6,7 @@ import net.shiroha233.roadweaver.config.ConfigService;
 import net.shiroha233.roadweaver.config.ModConfig;
 import net.shiroha233.roadweaver.core.model.ConnectionStatus;
 import net.shiroha233.roadweaver.core.model.StructureConnection;
+import net.shiroha233.roadweaver.progress.InitialGenerationProgressLogger;
 import net.shiroha233.roadweaver.progress.InitialGenerationProgressSnapshot;
 import net.shiroha233.roadweaver.progress.InitialGenerationProgressTracker;
 import net.shiroha233.roadweaver.progress.InitialGenerationStage;
@@ -63,6 +64,7 @@ public final class InitialGenManager {
         generating.set(0);
         failed.set(0);
         InitialGenerationProgressTracker.reset();
+        InitialGenerationProgressLogger.start(level.getServer().isDedicatedServer());
         InitialGenerationProgressTracker.updateConnections(0, 0, 0, 0);
 
         TerrainSamplingStats.reset();
@@ -101,6 +103,7 @@ public final class InitialGenManager {
         if (list == null || list.isEmpty()) {
             active = false;
             InitialGenerationProgressTracker.finish();
+            InitialGenerationProgressLogger.finish();
             return;
         }
         List<StructureConnection> roadTasks = filterPlanned(list);
@@ -219,6 +222,7 @@ public final class InitialGenManager {
         active = false;
         InitialGenerationProgressTracker.updateConnections(total.get(), generating.get(), done.get(), failed.get());
         InitialGenerationProgressTracker.finish();
+        InitialGenerationProgressLogger.finish();
     }
 
     public static void update(ServerLevel level) {
