@@ -108,6 +108,8 @@ public final class DensityGraphCompiler {
     }
 
     private int compileUncached(DensityFunction function) {
+        DensityFunction original = CompiledDensityUnwrap.unwrap(function);
+        if (original != function) return compileNode(original);
         String typeId = densityTypeId(function);
         return switch (typeId) {
             case "constant", "Constant" -> constant(function);
@@ -133,7 +135,9 @@ public final class DensityGraphCompiler {
             case "spline", "Spline" -> spline(function);
             case "old_blended_noise", "BlendedNoise" -> blendedNoise(function);
             case "end_islands", "EndIslandDensityFunction" -> endIsland(function);
-            default -> unsupported("unsupported density node: " + function.getClass().getName());
+            default -> "com.AdamNew.dynamicwaters.RiverBandFunction".equals(function.getClass().getName())
+                    ? riverBand(function)
+                    : unsupported("unsupported density node: " + function.getClass().getName());
         };
     }
 
@@ -244,6 +248,21 @@ public final class DensityGraphCompiler {
             throw new UnsupportedDensityGraphException("y_clamped_gradient node missing values");
         }
         return add(new DensityGraphNode(DensityGraphNodeType.Y_CLAMPED_GRADIENT, -1, -1, fromY, toY, fromValue, toValue, 0.0D, 0.0D));
+    }
+
+    // dynamic waters river carving: inside +-band it snaps to -out (below 0) or +out, otherwise passes through.
+    // two range_choices say the same thing, so no new kernel op
+    private int riverBand(DensityFunction function) {
+        DensityFunction input = recordFunction(function, 0, "river_band input");
+        double band = DensityGraphReflection.readRecordDouble(function, 1, Double.NaN);
+        double out = DensityGraphReflection.readRecordDouble(function, 2, Double.NaN);
+        if (Double.isNaN(band) || Double.isNaN(out)) {
+            throw new UnsupportedDensityGraphException("river_band node missing band/out");
+        }
+        int value = compileNode(input);
+        int sign = add(new DensityGraphNode(DensityGraphNodeType.RANGE_CHOICE, value, constant(-out), constant(out), -1,
+                -1000000.0D, 0.0D, 0.0D, 0.0D));
+        return add(new DensityGraphNode(DensityGraphNodeType.RANGE_CHOICE, value, sign, value, -1, -band, band, 0.0D, 0.0D));
     }
 
     private int rangeChoice(DensityFunction function) {
@@ -441,7 +460,10 @@ public final class DensityGraphCompiler {
 
     private int normalNoiseIndex(Object noiseHolder) {
         if (!(noiseHolder instanceof DensityFunction.NoiseHolder holder) || holder.noise() == null) {
-            throw new UnsupportedDensityGraphException("noise holder has no NormalNoise instance");
+            // say which noise, so it's findable next time
+            String which = noiseHolder instanceof DensityFunction.NoiseHolder h
+                    ? h.noiseData().unwrapKey().map(k -> k.location().toString()).orElse("inline") : String.valueOf(noiseHolder);
+            throw new UnsupportedDensityGraphException("noise holder has no NormalNoise instance: " + which);
         }
         try {
             return noiseTables.normalNoiseIndex(holder.noise());

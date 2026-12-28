@@ -57,12 +57,30 @@ public final class FastHeightSampler {
     }
 
     private int computeHeight(int x, int z) {
-        for (int y = maxY; y >= minY; y -= cellHeight) {
-            double density = initialDensity.compute(
-                    new DensityFunction.SinglePointContext(x, y, z));
-            if (density > DENSITY_THRESHOLD) return y;
+        return scanHeight(initialDensity, x, z, minY, maxY, cellHeight);
+    }
+
+    // big steps first, then the normal cell step inside the band where ground showed up.
+    // same y's as stepping by cellHeight the whole way, just skips most of the sky.
+    // only misses solid layers thinner than the big step with air above and below, this density has no caves
+    static int scanHeight(DensityFunction density, int x, int z, int minY, int maxY, int cellHeight) {
+        int coarse = cellHeight * 4;
+        for (int y = maxY; y >= minY; y -= coarse) {
+            if (!solid(density, x, y, z)) continue;
+            for (int fy = Math.min(maxY, y + coarse - cellHeight); fy > y; fy -= cellHeight) {
+                if (solid(density, x, fy, z)) return fy;
+            }
+            return y;
+        }
+        // tail between the last big step and minY
+        for (int y = maxY - ((maxY - minY) / coarse) * coarse - cellHeight; y >= minY; y -= cellHeight) {
+            if (solid(density, x, y, z)) return y;
         }
         return minY;
+    }
+
+    private static boolean solid(DensityFunction density, int x, int y, int z) {
+        return density.compute(new DensityFunction.SinglePointContext(x, y, z)) > DENSITY_THRESHOLD;
     }
 
     private static long packXZ(int x, int z) {

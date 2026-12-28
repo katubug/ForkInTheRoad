@@ -24,13 +24,26 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 结构验证服务
  */
 public final class StructureVerificationService {
     private static final Logger LOGGER = LoggerFactory.getLogger("roadweaver");
+
+    // generates() is the whole layout, and planning asks about the same spots again and again.
+    // same seed + structure + chunk always gives the same answer, so keep the last bunch
+    private record GenKey(long seed, ResourceLocation structure, long chunk) {}
+    private static final int GEN_CACHE_MAX = 16384;
+    private static final Map<GenKey, Boolean> GEN_CACHE = new LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<GenKey, Boolean> eldest) {
+            return size() > GEN_CACHE_MAX;
+        }
+    };
 
     private StructureVerificationService() {}
 
@@ -131,7 +144,7 @@ public final class StructureVerificationService {
                 }
                 if (checkResult == StructureCheckResult.CHUNK_LOAD_NEEDED) {
                     // checkStart can't see water mods cancelling it
-                    verified = !waterCancels || generates(level, structure, chunkPos);
+                    verified = !waterCancels || generatesCached(level, rl, structure, chunkPos);
                     break;
                 }
             }
@@ -141,6 +154,19 @@ public final class StructureVerificationService {
             }
         }
 
+        return result;
+    }
+
+    private static boolean generatesCached(ServerLevel level, ResourceLocation id, Structure structure, ChunkPos pos) {
+        GenKey key = new GenKey(level.getSeed(), id, pos.toLong());
+        synchronized (GEN_CACHE) {
+            Boolean hit = GEN_CACHE.get(key);
+            if (hit != null) return hit;
+        }
+        boolean result = generates(level, structure, pos);
+        synchronized (GEN_CACHE) {
+            GEN_CACHE.put(key, result);
+        }
         return result;
     }
 

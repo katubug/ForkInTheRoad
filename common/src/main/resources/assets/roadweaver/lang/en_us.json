@@ -50,7 +50,7 @@
   "gui.roadweaver.map.coord": "(%s, %s)",
   "config.roadweaver.category.road_planning": "Road Planning",
   "config.roadweaver.initial_plan_radius_chunks": "Initial Plan Radius (chunks)",
-  "config.roadweaver.initial_plan_radius_chunks.tooltip": "At new world start, build network around spawn within this radius (in chunks).",
+  "config.roadweaver.initial_plan_radius_chunks.tooltip": "At new world start, build network around spawn within this radius (in chunks). Keep it modest (64 is the default): new worlds wait for this to finish, and roads further out get planned as players explore.",
   "config.roadweaver.dynamic_plan_enabled": "Enable Dynamic Planning",
   "config.roadweaver.dynamic_plan_enabled.tooltip": "Periodically plan around players as new structures enter the configured radius.",
   "config.roadweaver.dynamic_plan_radius_chunks": "Dynamic Plan Radius (chunks)",

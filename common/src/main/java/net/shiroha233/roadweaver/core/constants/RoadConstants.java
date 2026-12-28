@@ -20,7 +20,7 @@ public final class RoadConstants {
     public static final int DEFAULT_KNN_K = 2;
     public static final int DEFAULT_KNN_DEGREE_CAP = 2;
     public static final int DEFAULT_COMPONENT_DEGREE_CAP = 3;
-    public static final int DEFAULT_INITIAL_PLAN_RADIUS_CHUNKS = 128;
+    public static final int DEFAULT_INITIAL_PLAN_RADIUS_CHUNKS = 64;  // 128 made new worlds take minutes, dynamic planning fills in the rest
     public static final int DEFAULT_DYNAMIC_PLAN_RADIUS_CHUNKS = 128;
     public static final int DEFAULT_DYNAMIC_PLAN_STRIDE_CHUNKS = 64;
     public static final int COARSE_REGION_MAX_RADIUS_CHUNKS = 2048;
