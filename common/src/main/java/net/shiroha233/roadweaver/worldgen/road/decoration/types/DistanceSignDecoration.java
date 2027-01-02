@@ -1,5 +1,6 @@
 package net.shiroha233.roadweaver.worldgen.road.decoration.types;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -19,8 +20,6 @@ import org.slf4j.LoggerFactory;
  */
 public class DistanceSignDecoration extends OrientedDecoration implements BiomeWoodAware {
     private static final Logger LOGGER = LoggerFactory.getLogger("roadweaver");
-    private static final WoodAssets DEFAULT_WOOD = new WoodAssets(Blocks.OAK_FENCE, Blocks.OAK_HANGING_SIGN,
-            Blocks.OAK_PLANKS);
     private final boolean isStart;
     private final String signText;
     private WoodAssets wood;
@@ -33,7 +32,8 @@ public class DistanceSignDecoration extends OrientedDecoration implements BiomeW
 
     @Override
     public void place() {
-        if (wood == null) wood = DEFAULT_WOOD;
+        if (wood == null) wood = RoadDataManager.wood(getWorld(), getPos());
+        if (wood == null) return;
         if (!placeAllowed()) return;
         int rotation = getCardinalRotationFromVector(getOrthogonalVector(), isStart);
         DirectionProperties props = getDirectionProperties(rotation);
@@ -45,8 +45,8 @@ public class DistanceSignDecoration extends OrientedDecoration implements BiomeW
         BlockPos signPos = basePos.above(2).relative(props.offsetDirection.getOpposite());
         world.setBlock(signPos,
                 wood.hangingSign().defaultBlockState()
-                        .setValue(BlockStateProperties.ROTATION_16, rotation)
-                        .setValue(BlockStateProperties.ATTACHED, true),
+                        .trySetValue(BlockStateProperties.ROTATION_16, rotation)
+                        .trySetValue(BlockStateProperties.ATTACHED, true),
                 3);
         placeFenceStructure(basePos, props);
         try {
@@ -58,11 +58,11 @@ public class DistanceSignDecoration extends OrientedDecoration implements BiomeW
 
     private void placeFenceStructure(BlockPos pos, DirectionProperties props) {
         WorldGenLevel world = this.getWorld();
-        world.setBlock(pos.above(3).relative(props.offsetDirection.getOpposite()), wood.fence().defaultBlockState().setValue(props.directionProperty, true), 3);
+        world.setBlock(pos.above(3).relative(props.offsetDirection.getOpposite()), wood.fence().defaultBlockState().trySetValue(props.directionProperty, true), 3);
         world.setBlock(pos.above(0), wood.fence().defaultBlockState(), 3);
         world.setBlock(pos.above(1), wood.fence().defaultBlockState(), 3);
         world.setBlock(pos.above(2), wood.fence().defaultBlockState(), 3);
-        world.setBlock(pos.above(3), wood.fence().defaultBlockState().setValue(props.reverseDirectionProperty, true), 3);
+        world.setBlock(pos.above(3), wood.fence().defaultBlockState().trySetValue(props.reverseDirectionProperty, true), 3);
     }
 
     private void updateSigns(WorldGenLevel level, BlockPos pos, String text) {

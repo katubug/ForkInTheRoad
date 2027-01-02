@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:snowy_slopes"],
+  "materials": ["minecraft:snow_block", "minecraft:powder_snow", "minecraft:stone"],
+  "slabs": ["minecraft:stone_slab"]
+}

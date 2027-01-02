@@ -1,11 +1,12 @@
 package net.shiroha233.roadweaver.worldgen.road.decoration.types;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadBlock;
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -13,7 +14,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.shiroha233.roadweaver.core.model.WoodAssets;
 import net.shiroha233.roadweaver.worldgen.road.decoration.base.OrientedDecoration;
 import net.shiroha233.roadweaver.worldgen.road.decoration.material.BiomeWoodAware;
-import net.shiroha233.roadweaver.worldgen.road.decoration.material.WoodTrapdoorMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,8 +22,6 @@ import org.slf4j.LoggerFactory;
  */
 public class LamppostDecoration extends OrientedDecoration implements BiomeWoodAware {
     private static final Logger LOGGER = LoggerFactory.getLogger("roadweaver");
-    private static final WoodAssets DEFAULT_WOOD = new WoodAssets(Blocks.OAK_FENCE, Blocks.OAK_HANGING_SIGN,
-            Blocks.OAK_PLANKS);
 
     private final BlockPos originPos;
     private WoodAssets wood;
@@ -38,7 +36,7 @@ public class LamppostDecoration extends OrientedDecoration implements BiomeWoodA
         WorldGenLevel world = this.getWorld();
         BlockPos fallbackPos = fallbackPos(world);
         try {
-            if (wood == null) wood = DEFAULT_WOOD;
+            if (wood == null) wood = RoadDataManager.wood(getWorld(), getPos());
             if (!placeAllowed()) {
                 placeFallbackLantern(world, fallbackPos);
                 return;
@@ -52,25 +50,24 @@ public class LamppostDecoration extends OrientedDecoration implements BiomeWoodA
     }
 
     private void placeLampStructure(BlockPos pos, WorldGenLevel world) {
-        world.setBlock(pos, Blocks.STONE_BRICKS.defaultBlockState(), 3);
-        world.setBlock(pos.above(1), Blocks.STONE_BRICK_WALL.defaultBlockState(), 3);
+        world.setBlock(pos, RoadDataManager.block(world, pos, RoadBlock.LAMPPOST_BASE), 3);
+        world.setBlock(pos.above(1), RoadDataManager.block(world, pos, RoadBlock.LAMPPOST_WALL), 3);
         world.setBlock(pos.above(2), wood.fence().defaultBlockState(), 3);
         world.setBlock(pos.above(3), wood.fence().defaultBlockState(), 3);
-        world.setBlock(pos.above(4), Blocks.STONE_BRICK_WALL.defaultBlockState(), 3);
+        world.setBlock(pos.above(4), RoadDataManager.block(world, pos, RoadBlock.LAMPPOST_WALL), 3);
 
         BlockPos lampPos = pos.above(5);
-        world.setBlock(lampPos, Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        world.setBlock(lampPos, RoadDataManager.block(world, pos, RoadBlock.LAMPPOST_LAMP), 3);
 
-        world.setBlock(lampPos.above(), Blocks.DAYLIGHT_DETECTOR.defaultBlockState()
-                .setValue(BlockStateProperties.INVERTED, true), 3);
+        world.setBlock(lampPos.above(), RoadDataManager.block(world, pos, RoadBlock.LAMPPOST_TOP), 3);
 
-        Block trap = WoodTrapdoorMapper.trapdoorForWood(wood);
+        Block trap = wood.trapdoor();
         for (Direction dir : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST}) {
             BlockPos tpos = lampPos.relative(dir);
             BlockState st = trap.defaultBlockState()
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, dir)
-                    .setValue(BlockStateProperties.OPEN, false)
-                    .setValue(BlockStateProperties.HALF, Half.TOP);
+                    .trySetValue(BlockStateProperties.HORIZONTAL_FACING, dir)
+                    .trySetValue(BlockStateProperties.OPEN, false)
+                    .trySetValue(BlockStateProperties.HALF, Half.TOP);
             if (st.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 st = st.setValue(BlockStateProperties.WATERLOGGED, false);
             }
@@ -92,8 +89,8 @@ public class LamppostDecoration extends OrientedDecoration implements BiomeWoodA
         BlockPos supportPos = lanternPos.below();
         BlockState support = world.getBlockState(supportPos);
         if (!support.isFaceSturdy(world, supportPos, Direction.UP)) {
-            world.setBlock(supportPos, Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            world.setBlock(supportPos, RoadDataManager.block(world, lanternPos, RoadBlock.LANTERN_SUPPORT), 3);
         }
-        world.setBlock(lanternPos, Blocks.LANTERN.defaultBlockState(), 3);
+        world.setBlock(lanternPos, RoadDataManager.block(world, lanternPos, RoadBlock.LANTERN), 3);
     }
 }

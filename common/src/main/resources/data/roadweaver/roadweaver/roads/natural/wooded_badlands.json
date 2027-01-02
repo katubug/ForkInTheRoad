@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:wooded_badlands"],
+  "materials": ["minecraft:coarse_dirt", "minecraft:terracotta", "minecraft:red_sand"],
+  "slabs": ["minecraft:red_sandstone_slab", "minecraft:oak_slab"]
+}

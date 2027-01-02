@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:swamp"],
+  "materials": ["minecraft:mud", "minecraft:muddy_mangrove_roots", "minecraft:dirt_path"],
+  "slabs": ["minecraft:mud_brick_slab", "minecraft:oak_slab"]
+}

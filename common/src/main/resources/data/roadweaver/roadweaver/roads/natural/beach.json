@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:beach"],
+  "materials": ["minecraft:sand", "minecraft:sandstone", "minecraft:gravel"],
+  "slabs": ["minecraft:sandstone_slab"]
+}

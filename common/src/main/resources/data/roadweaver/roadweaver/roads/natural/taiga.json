@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:taiga"],
+  "materials": ["minecraft:coarse_dirt", "minecraft:podzol", "minecraft:gravel"],
+  "slabs": ["minecraft:spruce_slab"]
+}

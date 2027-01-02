@@ -1,10 +1,11 @@
 package net.shiroha233.roadweaver.worldgen.road.bridges;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadBlock;
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.shiroha233.roadweaver.config.ModConfig;
 import net.shiroha233.roadweaver.worldgen.road.decoration.system.AboveColumnClearer;
@@ -15,9 +16,6 @@ import net.shiroha233.roadweaver.core.model.RoadSegmentPlacement;
  */
 public final class BridgeBuilder {
     private BridgeBuilder() {}
-
-    private static final BlockState DECK = Blocks.STONE_BRICKS.defaultBlockState();
-    private static final BlockState PIER = Blocks.STONE_BRICKS.defaultBlockState();
 
     public static void placeSegment(WorldGenLevel world,
                                     RoadSegmentPlacement seg,
@@ -32,9 +30,10 @@ public final class BridgeBuilder {
                                     boolean placePier,
                                     boolean placeRail) {
         
+        BlockState deck = RoadDataManager.block(world, middle, RoadBlock.BRIDGE_DECK);
         for (BlockPos widthPos : seg.positions()) {
             BlockPos deckPos = new BlockPos(widthPos.getX(), deckY, widthPos.getZ());
-            world.setBlock(deckPos, DECK, 3);
+            world.setBlock(deckPos, deck, 3);
             AboveColumnClearer.clearAboveColumn(world, deckPos.above(), cfg);
         }
 
@@ -47,6 +46,7 @@ public final class BridgeBuilder {
     }
 
     private static void placePierUnder(WorldGenLevel world, int x, int z, int fromY, int maxHeight, int pierWidth) {
+        BlockState pier = RoadDataManager.block(world, new BlockPos(x, fromY, z), RoadBlock.BRIDGE_PIER);
         int minY = world.getMinBuildHeight();
         int half = Math.max(0, pierWidth - 1);
         for (int dx = -half; dx <= half; dx++) {
@@ -58,7 +58,7 @@ public final class BridgeBuilder {
                     if (world.getBlockState(cur).isFaceSturdy(world, cur, Direction.UP)) {
                         break;
                     }
-                    world.setBlock(cur, PIER, 3);
+                    world.setBlock(cur, pier, 3);
                     y--;
                     h++;
                 }

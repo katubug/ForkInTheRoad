@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:dark_forest"],
+  "materials": ["minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:podzol"],
+  "slabs": ["minecraft:dark_oak_slab"]
+}

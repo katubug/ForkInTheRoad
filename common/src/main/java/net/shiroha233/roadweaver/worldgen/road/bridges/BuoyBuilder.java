@@ -1,10 +1,10 @@
 package net.shiroha233.roadweaver.worldgen.road.bridges;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadBlock;
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.shiroha233.roadweaver.config.ModConfig;
 import net.shiroha233.roadweaver.worldgen.road.decoration.system.AboveColumnClearer;
 
@@ -13,10 +13,6 @@ import net.shiroha233.roadweaver.worldgen.road.decoration.system.AboveColumnClea
  */
 public final class BuoyBuilder {
     private BuoyBuilder() {}
-
-    private static final BlockState BASE = Blocks.OAK_PLANKS.defaultBlockState();
-    private static final BlockState POST = Blocks.OAK_FENCE.defaultBlockState();
-    private static final BlockState LIGHT = Blocks.TORCH.defaultBlockState();
 
     public static void placeBuoy(WorldGenLevel world,
                                 BlockPos center,
@@ -28,9 +24,9 @@ public final class BuoyBuilder {
         BlockPos postPos = basePos.above();
         BlockPos lightPos = basePos.above(2);
 
-        world.setBlock(basePos, BASE, 3);
-        world.setBlock(postPos, POST, 3);
-        world.setBlock(lightPos, LIGHT, 3);
+        world.setBlock(basePos, RoadDataManager.block(world, basePos, RoadBlock.BUOY_BASE), 3);
+        world.setBlock(postPos, RoadDataManager.block(world, basePos, RoadBlock.BUOY_POST), 3);
+        world.setBlock(lightPos, RoadDataManager.block(world, basePos, RoadBlock.BUOY_LIGHT), 3);
 
         AboveColumnClearer.clearAboveColumn(world, lightPos.above(), cfg);
     }

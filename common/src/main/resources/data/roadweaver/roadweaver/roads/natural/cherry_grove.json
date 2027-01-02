@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:cherry_grove"],
+  "materials": ["minecraft:dirt_path", "minecraft:moss_block", "minecraft:coarse_dirt"],
+  "slabs": ["minecraft:cherry_slab"]
+}

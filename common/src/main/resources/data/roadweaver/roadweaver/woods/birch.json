@@ -1,0 +1,8 @@
+{
+  "biomes": ["minecraft:birch_forest", "minecraft:old_growth_birch_forest"],
+  "planks": "minecraft:birch_planks",
+  "fence": "minecraft:birch_fence",
+  "hanging_sign": "minecraft:birch_hanging_sign",
+  "slab": "minecraft:birch_slab",
+  "trapdoor": "minecraft:birch_trapdoor"
+}

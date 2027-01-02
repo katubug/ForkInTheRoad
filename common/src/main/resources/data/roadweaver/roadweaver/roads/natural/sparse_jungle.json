@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:sparse_jungle"],
+  "materials": ["minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:gravel"],
+  "slabs": ["minecraft:jungle_slab"]
+}

@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:savanna"],
+  "materials": ["minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:gravel"],
+  "slabs": ["minecraft:acacia_slab"]
+}

@@ -1,0 +1,5 @@
+{
+  "type": "built",
+  "materials": ["minecraft:mud_bricks", "minecraft:packed_mud"],
+  "slabs": ["minecraft:mud_brick_slab"]
+}

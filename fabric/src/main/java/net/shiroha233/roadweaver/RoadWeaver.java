@@ -1,5 +1,6 @@
 package net.shiroha233.roadweaver;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -29,6 +30,7 @@ public class RoadWeaver implements ModInitializer {
         WorldDataAttachment.registerWorldDataAttachment();
 
         ConfigService.load();
+        RoadDataManager.register();
         AccurateSampleStoreProviders.install(level -> FileBackedAccurateSampleStore.create(level));
 
         StructureRegistry.register();

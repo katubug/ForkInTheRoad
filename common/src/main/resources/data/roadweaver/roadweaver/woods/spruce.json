@@ -1,0 +1,9 @@
+{
+  "biomes": ["#minecraft:is_taiga"],
+  "priority": -3,
+  "planks": "minecraft:spruce_planks",
+  "fence": "minecraft:spruce_fence",
+  "hanging_sign": "minecraft:spruce_hanging_sign",
+  "slab": "minecraft:spruce_slab",
+  "trapdoor": "minecraft:spruce_trapdoor"
+}

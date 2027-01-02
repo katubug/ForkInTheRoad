@@ -15,7 +15,7 @@ A Minecraft mod that automatically generates beautiful roads between villages or
 - **Intelligent Pathfinding**: Multiple pathfinding algorithms that avoid steep and dangerous areas; adjusts routes based on terrain height, biomes, and ground stability
 - **Bezier Curves**: Applies Bezier curve smoothing to polyline paths, creating natural smooth curves and avoiding sharp turns
 - **Multiple Road Types**:
-  - Artificial roads: (stone bricks, slabs), (dirt, mud bricks), etc., or customize your own in the preset editor
+  - Artificial roads: (stone bricks, slabs), (dirt, mud bricks), etc., or add your own with a datapack
   - Natural roads: Biome-adaptive road materials
 - **Obstacle Avoidance**: Cuts, fills terrain and removes trees to ensure road passability
 - **Tunnel & Bridge System**: Tunnels through mountains, bridges over water
@@ -33,7 +33,7 @@ A Minecraft mod that automatically generates beautiful roads between villages or
 - **Performance Optimization**: Multi-threaded async generation with concurrency control; height and terrain caching to reduce redundant calculations
 - **Multiple Network Planning Algorithms**: KNN (sparsest) / Delaunay (densest) / RNG (balanced)
 - **Multiple Pathfinding Algorithms**: A* / Bidirectional A* / Fluid Simulation
-- **Road Block Customization**: Mix and match in the preset editor
+- **Road Block Customization**: Every road block can be changed with a datapack, see [Datapacks](#datapacks)
 
 ### 4. Visualization Tools
 
@@ -65,6 +65,49 @@ A Minecraft mod that automatically generates beautiful roads between villages or
 - **Auto Generation**: Roads automatically generate between structures after entering the world
 - **Road Network Map**: Press **H** to open the debug map and view the road network
 - **Configuration**: Cloth Config API settings screen (built-in since 2.0.2), accessible from the world creation screen or by pressing **H** in-game and clicking the top-right corner
+
+## Datapacks
+
+Every block the roads use comes from data files. The defaults are in `data/roadweaver/roadweaver/`. To change one, add a file with the same path in your datapack, or add new files under `data/<namespace>/roadweaver/`. `/reload` picks up changes, and only newly generated chunks use them.
+
+The old presets in `config/roadweaver/presets` and the in-game preset editor are gone.
+
+### Roads: `roadweaver/roads/<name>.json`
+
+```json
+{
+  "type": "natural",
+  "biomes": ["#mypack:sandy_roads", "minecraft:desert"],
+  "priority": 10,
+  "materials": ["minecraft:sandstone", "minecraft:smooth_sandstone"],
+  "slabs": ["minecraft:sandstone_slab"]
+}
+```
+
+- `type`: `natural` or `built`. Each road is randomly one or the other.
+- `biomes`: biome IDs and `#tags`. Leave it out to make the file a fallback.
+- `priority`: the highest number wins, default 0. On a tie, a biome ID beats a tag.
+- `materials`: picked at random per block, so list one twice to make it more common. Blocks from missing mods are skipped.
+- `slabs`: optional, used where the road changes height.
+- `weight`: how often a built road without `biomes` is picked, default 1.
+
+Natural roads change with the biome. Built roads without `biomes` are picked at random and stay the same the whole way. A built road with `biomes` takes over any road going through those biomes, unless a natural road there has the same or a higher priority. Then only the built roads use it.
+
+### Wood: `roadweaver/woods/<name>.json`
+
+Used for signs, lampposts and wooden supports. Takes `biomes` and `priority` like roads, and needs all five blocks: `planks`, `fence`, `hanging_sign`, `slab`, `trapdoor`.
+
+### Everything else: `roadweaver/blocks/<name>.json`
+
+Takes `biomes` and `priority` too. Only list what you want to change: `bridge_deck`, `bridge_pier`, `buoy_base`, `buoy_post`, `buoy_light`, `lamppost_base`, `lamppost_wall`, `lamppost_lamp`, `lamppost_top`, `lantern`, `lantern_support`, `embankment`, `stone_deck`, `stone_deck_slab`, `support_pillar`. Block states work, like `minecraft:daylight_detector[inverted=true]`.
+
+Add `"disabled": true` to any of these files to turn it off.
+
+### Tags
+
+- Block tag `roadweaver:stone_roads`: roads made mostly of these get stone supports instead of wood.
+- Block tag `roadweaver:roads_avoid`: roads and decorations are never placed on these.
+- Biome tags `roadweaver:category/<name>`: which biomes count as `plains`, `forest`, `desert` and so on for roadside structures and roadside villages.
 
 ## Inspiration
 

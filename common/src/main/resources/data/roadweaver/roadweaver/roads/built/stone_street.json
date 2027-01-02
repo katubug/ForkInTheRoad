@@ -1,0 +1,5 @@
+{
+  "type": "built",
+  "materials": ["minecraft:stone_bricks", "minecraft:polished_andesite"],
+  "slabs": ["minecraft:stone_brick_slab", "minecraft:polished_andesite_slab"]
+}

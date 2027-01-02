@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:windswept_forest"],
+  "materials": ["minecraft:coarse_dirt", "minecraft:stone", "minecraft:gravel"],
+  "slabs": ["minecraft:oak_slab"]
+}

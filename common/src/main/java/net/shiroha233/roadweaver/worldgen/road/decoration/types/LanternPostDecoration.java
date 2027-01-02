@@ -1,10 +1,11 @@
 package net.shiroha233.roadweaver.worldgen.road.decoration.types;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadBlock;
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.shiroha233.roadweaver.core.model.WoodAssets;
@@ -18,8 +19,6 @@ import org.slf4j.LoggerFactory;
  */
 public class LanternPostDecoration extends OrientedDecoration implements BiomeWoodAware {
     private static final Logger LOGGER = LoggerFactory.getLogger("roadweaver");
-    private static final WoodAssets DEFAULT_WOOD = new WoodAssets(Blocks.OAK_FENCE, Blocks.OAK_HANGING_SIGN,
-            Blocks.OAK_PLANKS);
 
     private final BlockPos originPos;
     private WoodAssets wood;
@@ -34,7 +33,7 @@ public class LanternPostDecoration extends OrientedDecoration implements BiomeWo
         WorldGenLevel world = this.getWorld();
         BlockPos fallbackPos = fallbackPos(world);
         try {
-            if (wood == null) wood = DEFAULT_WOOD;
+            if (wood == null) wood = RoadDataManager.wood(getWorld(), getPos());
             if (!placeAllowed()) {
                 placeFallbackLantern(world, fallbackPos);
                 return;
@@ -43,7 +42,7 @@ public class LanternPostDecoration extends OrientedDecoration implements BiomeWo
             world.setBlock(base, wood.fence().defaultBlockState(), 3);
             world.setBlock(base.above(1), wood.fence().defaultBlockState(), 3);
             world.setBlock(base.above(2), wood.fence().defaultBlockState(), 3);
-            world.setBlock(base.above(3), Blocks.LANTERN.defaultBlockState(), 3);
+            world.setBlock(base.above(3), RoadDataManager.block(world, base, RoadBlock.LANTERN), 3);
         } catch (Throwable t) {
             LOGGER.warn("Lantern post placement failed at {}", this.getPos(), t);
             placeFallbackLantern(world, fallbackPos);
@@ -64,8 +63,8 @@ public class LanternPostDecoration extends OrientedDecoration implements BiomeWo
         BlockPos supportPos = lanternPos.below();
         BlockState support = world.getBlockState(supportPos);
         if (!support.isFaceSturdy(world, supportPos, Direction.UP)) {
-            world.setBlock(supportPos, Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            world.setBlock(supportPos, RoadDataManager.block(world, lanternPos, RoadBlock.LANTERN_SUPPORT), 3);
         }
-        world.setBlock(lanternPos, Blocks.LANTERN.defaultBlockState(), 3);
+        world.setBlock(lanternPos, RoadDataManager.block(world, lanternPos, RoadBlock.LANTERN), 3);
     }
 }

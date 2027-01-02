@@ -1,0 +1,9 @@
+{
+  "biomes": ["#minecraft:is_savanna"],
+  "priority": -2,
+  "planks": "minecraft:acacia_planks",
+  "fence": "minecraft:acacia_fence",
+  "hanging_sign": "minecraft:acacia_hanging_sign",
+  "slab": "minecraft:acacia_slab",
+  "trapdoor": "minecraft:acacia_trapdoor"
+}

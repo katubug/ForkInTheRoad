@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:birch_forest"],
+  "materials": ["minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:gravel"],
+  "slabs": ["minecraft:birch_slab"]
+}

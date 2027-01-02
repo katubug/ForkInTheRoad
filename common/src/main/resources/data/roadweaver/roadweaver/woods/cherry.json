@@ -1,0 +1,8 @@
+{
+  "biomes": ["minecraft:cherry_grove"],
+  "planks": "minecraft:cherry_planks",
+  "fence": "minecraft:cherry_fence",
+  "hanging_sign": "minecraft:cherry_hanging_sign",
+  "slab": "minecraft:cherry_slab",
+  "trapdoor": "minecraft:cherry_trapdoor"
+}

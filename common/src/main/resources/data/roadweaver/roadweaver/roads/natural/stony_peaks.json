@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:stony_peaks"],
+  "materials": ["minecraft:stone", "minecraft:calcite", "minecraft:andesite"],
+  "slabs": ["minecraft:stone_slab", "minecraft:andesite_slab"]
+}

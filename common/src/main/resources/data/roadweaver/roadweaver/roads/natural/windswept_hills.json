@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:windswept_hills"],
+  "materials": ["minecraft:stone", "minecraft:gravel", "minecraft:cobblestone"],
+  "slabs": ["minecraft:stone_slab", "minecraft:cobblestone_slab"]
+}

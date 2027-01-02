@@ -1,0 +1,8 @@
+{
+  "biomes": ["minecraft:dark_forest"],
+  "planks": "minecraft:dark_oak_planks",
+  "fence": "minecraft:dark_oak_fence",
+  "hanging_sign": "minecraft:dark_oak_hanging_sign",
+  "slab": "minecraft:dark_oak_slab",
+  "trapdoor": "minecraft:dark_oak_trapdoor"
+}

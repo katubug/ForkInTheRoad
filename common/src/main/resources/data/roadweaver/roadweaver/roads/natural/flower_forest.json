@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:flower_forest"],
+  "materials": ["minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:moss_block"],
+  "slabs": ["minecraft:oak_slab"]
+}

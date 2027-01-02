@@ -1,18 +1,16 @@
 package net.shiroha233.roadweaver.worldgen.road;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadTags;
+import net.shiroha233.roadweaver.worldgen.road.data.RoadBlock;
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.shiroha233.roadweaver.core.model.WoodAssets;
-import net.shiroha233.roadweaver.worldgen.road.decoration.material.WoodSelector;
 
 import java.util.List;
 
@@ -20,9 +18,9 @@ import java.util.List;
  * The terrain is raised under a road only a few blocks deep, so where a road crosses a deeper dip or runs past a cliff
  * edge its surface ends up on a thin sheet of dirt over open air. Gaps that do not open to the side (a cave under the
  * road) are left alone. Gaps of up to {@link #MAX_EMBANKMENT_GAP} blocks are
- * filled with dirt like a low embankment. Over a deeper gap the road becomes a deck: wooden planks, or stone bricks on
+ * filled like a low embankment. Over a deeper gap the road becomes a deck: wooden planks, or the stone deck on
  * a stone road, with the hanging dirt under it removed and posts down to the ground every few blocks, fences where
- * the deck is low and stone brick pillars where it is high.
+ * the deck is low and stone pillars where it is high.
  */
 public final class RoadSupports {
     private static final int SHEET_SEARCH = 6;
@@ -37,7 +35,7 @@ public final class RoadSupports {
 
     /**
      * @param surface   the road surface block (the one walked on)
-     * @param stoneRoad whether the road is paved in stone, which gets a stone brick deck instead of planks
+     * @param stoneRoad whether the road is paved in stone, which gets a stone deck instead of planks
      */
     public static void support(WorldGenLevel world, BlockPos surface, boolean stoneRoad) {
         BlockState top = world.getBlockState(surface);
@@ -66,28 +64,28 @@ public final class RoadSupports {
         if (!openToTheSide(world, surface, gapTop)) return;
 
         if (gap <= MAX_EMBANKMENT_GAP) {
-            for (int k = 0; k < gap; k++) world.setBlock(gapTop.below(k), Blocks.DIRT.defaultBlockState(), 3);
+            BlockState embankment = RoadDataManager.block(world, surface, RoadBlock.EMBANKMENT);
+            for (int k = 0; k < gap; k++) world.setBlock(gapTop.below(k), embankment, 3);
             return;
         }
 
-        boolean stone = stoneRoad;
-        WoodAssets wood = stone ? null : WoodSelector.forBiome(world, surface);
-        BlockState deck = stone ? Blocks.STONE_BRICKS.defaultBlockState() : wood.planks().defaultBlockState();
+        WoodAssets wood = stoneRoad ? null : RoadDataManager.wood(world, surface);
+        BlockState deck = wood == null ? RoadDataManager.block(world, surface, RoadBlock.STONE_DECK) : wood.planks().defaultBlockState();
         world.setBlock(surface, deck, 3);
         for (int k = 1; k <= sheet; k++) world.setBlock(surface.below(k), Blocks.AIR.defaultBlockState(), 3);
 
         BlockPos above = surface.above();
         BlockState slab = world.getBlockState(above);
         if (slab.getBlock() instanceof SlabBlock) {
-            Block deckSlab = stone ? Blocks.STONE_BRICK_SLAB : slabOf(wood.planks());
-            if (deckSlab != null) world.setBlock(above, deckSlab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM), 3);
+            BlockState deckSlab = wood == null ? RoadDataManager.block(world, surface, RoadBlock.STONE_DECK_SLAB) : wood.slab().defaultBlockState();
+            world.setBlock(above, deckSlab.trySetValue(SlabBlock.TYPE, SlabType.BOTTOM), 3);
         }
 
         if (Math.floorMod(surface.getX(), POST_SPACING) != 0 || Math.floorMod(surface.getZ(), POST_SPACING) != 0) return;
         int height = sheet + gap;
         BlockState post = height <= MAX_FENCE_POST && wood != null
                 ? wood.fence().defaultBlockState()
-                : Blocks.STONE_BRICKS.defaultBlockState();
+                : RoadDataManager.block(world, surface, RoadBlock.SUPPORT_PILLAR);
         for (int k = 1; k <= height; k++) {
             BlockPos at = surface.below(k);
             if (!isOpen(world, at)) break;
@@ -95,16 +93,12 @@ public final class RoadSupports {
         }
     }
 
-    /** Whether most of a road's surface blocks are stone or cobblestone (gravel does not count). */
+    /** Whether most of a road's surface blocks are in the stone_roads tag. */
     public static boolean isStoneRoad(List<BlockState> surface) {
         if (surface == null || surface.isEmpty()) return false;
         int stone = 0;
         for (BlockState state : surface) {
-            if (state.is(BlockTags.STONE_BRICKS) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.MOSSY_COBBLESTONE)
-                    || state.is(Blocks.STONE) || state.is(Blocks.SMOOTH_STONE) || state.is(Blocks.ANDESITE)
-                    || state.is(Blocks.POLISHED_ANDESITE) || state.is(Blocks.TUFF)) {
-                stone++;
-            }
+            if (state.is(RoadTags.STONE_ROADS)) stone++;
         }
         return stone * 2 > surface.size();
     }
@@ -128,12 +122,5 @@ public final class RoadSupports {
         BlockState state = world.getBlockState(pos);
         return state.getFluidState().isEmpty() && (state.isAir() || state.canBeReplaced())
                 && !state.isFaceSturdy(world, pos, Direction.UP);
-    }
-
-    private static Block slabOf(Block planks) {
-        String path = BuiltInRegistries.BLOCK.getKey(planks).getPath();
-        if (!path.endsWith("_planks")) return null;
-        ResourceLocation id = ResourceLocation.withDefaultNamespace(path.substring(0, path.length() - "_planks".length()) + "_slab");
-        return BuiltInRegistries.BLOCK.containsKey(id) ? BuiltInRegistries.BLOCK.get(id) : null;
     }
 }

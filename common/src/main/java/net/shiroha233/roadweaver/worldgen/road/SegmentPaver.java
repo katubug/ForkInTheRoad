@@ -1,21 +1,20 @@
 package net.shiroha233.roadweaver.worldgen.road;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.shiroha233.roadweaver.config.ModConfig;
-import net.shiroha233.roadweaver.config.PresetService;
 import net.shiroha233.roadweaver.core.model.RoadSegmentPlacement;
 import net.shiroha233.roadweaver.worldgen.road.decoration.system.SurfacePlacementUtil;
 import net.shiroha233.roadweaver.worldgen.road.geometry.RoadHeightInterpolator;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 路面铺设器
@@ -38,7 +37,8 @@ public final class SegmentPaver {
             return;
 
         int[] heights = RoadHeightInterpolator.batchInterpolate(positions, segmentIndex, centers, targetY);
-        Map<ResourceLocation, NaturalMaterials> naturalMaterials = roadType == 1 ? new HashMap<>() : Map.of();
+        Holder<Biome> lastBiome = null;
+        RoadDataManager.RoadDef biomeRoad = null;
 
         for (int i = 0; i < positions.size(); i++) {
             BlockPos widthBlock = positions.get(i);
@@ -51,12 +51,14 @@ public final class SegmentPaver {
 
             List<BlockState> baseMats;
             List<BlockState> slabs;
-            if (roadType == 1) {
-                ResourceLocation biomeId = world.getBiome(pos).unwrapKey().map(key -> key.location()).orElse(null);
-                NaturalMaterials selected = naturalMaterials.computeIfAbsent(
-                        biomeId, ignored -> resolveNaturalMaterials(world, pos, biomeId));
-                baseMats = selected.base();
-                slabs = selected.slabs();
+            Holder<Biome> biome = world.getBiome(pos);
+            if (!biome.equals(lastBiome)) {
+                lastBiome = biome;
+                biomeRoad = roadType == 1 ? RoadDataManager.naturalRoad(biome) : RoadDataManager.builtRoad(biome);
+            }
+            if (biomeRoad != null) {
+                baseMats = biomeRoad.materials();
+                slabs = biomeRoad.slabs();
             } else if (materials != null && !materials.isEmpty()) {
                 baseMats = materials;
                 slabs = slabMaterials;
@@ -99,23 +101,5 @@ public final class SegmentPaver {
                 || (yRight > currentY && yLeft >= currentY);
 
         return needsSlabX || needsSlabZ;
-    }
-
-    private static NaturalMaterials resolveNaturalMaterials(WorldGenLevel world,
-                                                             BlockPos pos,
-                                                             ResourceLocation biomeId) {
-        PresetService.PresetDef preset = PresetService.findNaturalPresetForBiome(biomeId);
-        if (preset != null) {
-            return new NaturalMaterials(
-                    PresetService.toBlockStatesFromIdsAllowEmpty(preset.materials()),
-                    PresetService.toBlockStatesFromIdsAllowEmpty(preset.slabMaterials()));
-        }
-        return new NaturalMaterials(
-                net.shiroha233.roadweaver.worldgen.road.decoration.material.BiomeRoadMaterialSelector
-                        .forBiome(world, pos),
-                List.of());
-    }
-
-    private record NaturalMaterials(List<BlockState> base, List<BlockState> slabs) {
     }
 }

@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:sunflower_plains"],
+  "materials": ["minecraft:dirt_path", "minecraft:gravel", "minecraft:coarse_dirt"],
+  "slabs": ["minecraft:oak_slab"]
+}

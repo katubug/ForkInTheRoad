@@ -1,8 +1,8 @@
 package net.shiroha233.roadweaver.worldgen.road.decoration.system;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.shiroha233.roadweaver.worldgen.road.decoration.base.Decoration;
 import net.shiroha233.roadweaver.worldgen.road.decoration.material.BiomeWoodAware;
-import net.shiroha233.roadweaver.worldgen.road.decoration.material.WoodSelector;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,7 +24,7 @@ public final class DecorationExecutor {
             if (dec == null) { it.remove(); continue; }
             try {
                 if (dec instanceof BiomeWoodAware aware) {
-                    aware.setWoodType(WoodSelector.forBiome(dec.getWorld(), dec.getPos()));
+                    aware.setWoodType(RoadDataManager.wood(dec.getWorld(), dec.getPos()));
                 }
                 dec.place();
             } catch (Throwable t) {

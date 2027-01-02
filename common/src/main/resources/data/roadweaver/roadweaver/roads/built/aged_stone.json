@@ -1,0 +1,5 @@
+{
+  "type": "built",
+  "materials": ["minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks"],
+  "slabs": ["minecraft:stone_brick_slab", "minecraft:mossy_stone_brick_slab"]
+}

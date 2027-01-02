@@ -1,5 +1,6 @@
 package net.shiroha233.roadweaver;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -35,6 +36,7 @@ public class RoadWeaver {
         LOGGER.info("Initializing RoadWeaver (NeoForge)...");
 
         ConfigService.load();
+        RoadDataManager.register();
         AccurateSampleStoreProviders.install(level -> FileBackedAccurateSampleStore.create(level));
         // only touch the compat class when dw is there, it references dw classes
         if (ModList.get().isLoaded("dynamicwaters")) {

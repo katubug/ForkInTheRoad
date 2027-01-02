@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:frozen_river"],
+  "materials": ["minecraft:packed_ice", "minecraft:gravel", "minecraft:snow_block"],
+  "slabs": ["minecraft:spruce_slab"]
+}

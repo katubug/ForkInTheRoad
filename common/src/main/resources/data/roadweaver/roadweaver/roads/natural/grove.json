@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:grove"],
+  "materials": ["minecraft:snow_block", "minecraft:powder_snow", "minecraft:dirt_path"],
+  "slabs": ["minecraft:spruce_slab"]
+}

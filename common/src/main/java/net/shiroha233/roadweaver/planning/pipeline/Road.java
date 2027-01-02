@@ -1,10 +1,10 @@
 package net.shiroha233.roadweaver.planning.pipeline;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.shiroha233.roadweaver.config.PresetService;
 import net.shiroha233.roadweaver.config.sub.RoadGenerationConfig;
 import net.shiroha233.roadweaver.core.model.RoadData;
 import net.shiroha233.roadweaver.core.model.RoadSegmentPlacement;
@@ -55,12 +55,13 @@ public final class Road {
         int type = allowA && allowN ? (random.nextBoolean() ? 0 : 1) : (allowA ? 0 : 1);
         List<BlockState> materials;
         List<BlockState> slabMaterials;
-        PresetService.RoadType presetType = (type == 0) ? PresetService.RoadType.ARTIFICIAL : PresetService.RoadType.NATURAL;
-        if (presetType == PresetService.RoadType.ARTIFICIAL) {
-            PresetService.PresetDef preset = PresetService.choosePreset(random, presetType);
-            materials = PresetService.toBlockStatesFromIds(preset.materials());
-            slabMaterials = PresetService.toBlockStatesFromIds(preset.slabMaterials());
+        RoadDataManager.RoadDef built = type == 0 ? RoadDataManager.randomBuiltRoad(random) : null;
+        if (built != null) {
+            materials = built.materials();
+            slabMaterials = built.slabs();
         } else {
+            // blocks come from the biome when it's placed
+            if (allowN) type = 1;
             materials = List.of();
             slabMaterials = List.of();
         }

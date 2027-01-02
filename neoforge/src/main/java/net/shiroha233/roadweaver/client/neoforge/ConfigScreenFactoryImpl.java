@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.shiroha233.roadweaver.config.ConfigService;
 import net.shiroha233.roadweaver.config.ModConfig;
-import net.shiroha233.roadweaver.config.PresetService;
 import net.shiroha233.roadweaver.config.sub.BridgeConfig;
 import net.shiroha233.roadweaver.config.sub.ClientConfig;
 import net.shiroha233.roadweaver.config.sub.PathfindingCostConfig;
@@ -34,7 +33,6 @@ public class ConfigScreenFactoryImpl {
                 .setParentScreen(parent)
                 .setTitle(Component.translatable("config.roadweaver.title"));
 
-        PresetService.reload();
         ModConfig conf = ConfigService.get();
         ModConfig defaultConf = new ModConfig();
         builder.setSavingRunnable(ConfigService::save);
@@ -236,8 +234,6 @@ public class ConfigScreenFactoryImpl {
                 .setMin(1).setMax(16)
                 .setSaveConsumer(cfg::setRoadClearHeight)
                 .build());
-
-        category.addEntry(new OpenPresetEditorEntry());
     }
 
     private static void buildSurfaceSettingsCategory(ConfigBuilder builder, ConfigEntryBuilder eb, ModConfig conf, ModConfig defaultConf) {

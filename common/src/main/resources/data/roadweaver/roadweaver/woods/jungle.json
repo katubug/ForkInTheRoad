@@ -1,0 +1,9 @@
+{
+  "biomes": ["#minecraft:is_jungle"],
+  "priority": -1,
+  "planks": "minecraft:jungle_planks",
+  "fence": "minecraft:jungle_fence",
+  "hanging_sign": "minecraft:jungle_hanging_sign",
+  "slab": "minecraft:jungle_slab",
+  "trapdoor": "minecraft:jungle_trapdoor"
+}

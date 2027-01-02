@@ -1,0 +1,8 @@
+{
+  "biomes": ["minecraft:bamboo_jungle"],
+  "planks": "minecraft:bamboo_planks",
+  "fence": "minecraft:bamboo_fence",
+  "hanging_sign": "minecraft:bamboo_hanging_sign",
+  "slab": "minecraft:bamboo_slab",
+  "trapdoor": "minecraft:bamboo_trapdoor"
+}

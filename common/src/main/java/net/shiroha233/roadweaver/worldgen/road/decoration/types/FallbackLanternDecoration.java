@@ -1,9 +1,10 @@
 package net.shiroha233.roadweaver.worldgen.road.decoration.types;
 
+import net.shiroha233.roadweaver.worldgen.road.data.RoadBlock;
+import net.shiroha233.roadweaver.worldgen.road.data.RoadDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.shiroha233.roadweaver.worldgen.road.decoration.base.Decoration;
@@ -27,8 +28,8 @@ public class FallbackLanternDecoration extends Decoration {
         BlockPos supportPos = lanternPos.below();
         BlockState support = world.getBlockState(supportPos);
         if (!support.isFaceSturdy(world, supportPos, Direction.UP)) {
-            world.setBlock(supportPos, Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            world.setBlock(supportPos, RoadDataManager.block(world, lanternPos, RoadBlock.LANTERN_SUPPORT), 3);
         }
-        world.setBlock(lanternPos, Blocks.LANTERN.defaultBlockState(), 3);
+        world.setBlock(lanternPos, RoadDataManager.block(world, lanternPos, RoadBlock.LANTERN), 3);
     }
 }

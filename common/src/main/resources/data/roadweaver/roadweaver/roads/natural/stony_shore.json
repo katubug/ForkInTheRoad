@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:stony_shore"],
+  "materials": ["minecraft:stone", "minecraft:cobblestone", "minecraft:gravel"],
+  "slabs": ["minecraft:stone_slab", "minecraft:cobblestone_slab"]
+}

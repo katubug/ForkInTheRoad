@@ -1,0 +1,6 @@
+{
+  "type": "natural",
+  "biomes": ["minecraft:snowy_plains"],
+  "materials": ["minecraft:snow_block", "minecraft:packed_ice", "minecraft:gravel"],
+  "slabs": ["minecraft:spruce_slab"]
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#minecraft:stone_bricks",
+    "minecraft:cobblestone",
+    "minecraft:mossy_cobblestone",
+    "minecraft:stone",
+    "minecraft:smooth_stone",
+    "minecraft:andesite",
+    "minecraft:polished_andesite",
+    "minecraft:tuff"
+  ]
+}

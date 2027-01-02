@@ -1,0 +1,17 @@
+{
+  "bridge_deck": "minecraft:stone_bricks",
+  "bridge_pier": "minecraft:stone_bricks",
+  "buoy_base": "minecraft:oak_planks",
+  "buoy_post": "minecraft:oak_fence",
+  "buoy_light": "minecraft:torch",
+  "lamppost_base": "minecraft:stone_bricks",
+  "lamppost_wall": "minecraft:stone_brick_wall",
+  "lamppost_lamp": "minecraft:redstone_lamp",
+  "lamppost_top": "minecraft:daylight_detector[inverted=true]",
+  "lantern": "minecraft:lantern",
+  "lantern_support": "minecraft:stone_bricks",
+  "embankment": "minecraft:dirt",
+  "stone_deck": "minecraft:stone_bricks",
+  "stone_deck_slab": "minecraft:stone_brick_slab",
+  "support_pillar": "minecraft:stone_bricks"
+}
