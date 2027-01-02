@@ -12,6 +12,6 @@
   "scale": "medium",
   "placement_rule": {
     "allowed_biomes": ["plains", "forest", "taiga", "jungle", "savanna", "swamp", "cherry_grove"],
-    "min_road_length": 10000
+    "min_road_length": 150
   }
 }
